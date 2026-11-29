@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
 import { createRequire } from 'node:module';
@@ -12,22 +12,39 @@ import {
   loadManifest,
   migrateSession,
   parseMigrationConfig,
+  statusSession,
+  verifyCatalog,
   verifySession,
   withOwnerSession,
 } from '@sportify/migrations';
 import { observedPoolFactory } from './step10/pool-observer.mjs';
+import { assignRole, checkRoles, checkSubscriptions } from './step14-authorization.mjs';
+import {
+  deleteStep14Fixtures,
+  readStep14Fixtures,
+  verifyCleanupDependencies,
+} from './step14-fixtures.mjs';
 
-const owner = 'SPORTIFY_STEP13_TEST_OWNER';
+const args = process.argv.slice(2);
+const step = args[0] === '--step14' ? 14 : 13;
+const owner = step === 14 ? 'SPORTIFY_STEP14_TEST_OWNER' : 'SPORTIFY_STEP13_TEST_OWNER';
 const target = 'fce953xa';
 const fixtureTables = [
   'WEBSITE_SETTINGS',
   'WEBSITE_THEMES',
+  'STAFF_ASSIGNMENTS',
   'RESOURCES',
   'BUSINESS_SPORTS',
   'LOCATIONS',
   'BUSINESSES',
   'AUTH_SESSIONS',
   'AUTH_SOURCE_WINDOWS',
+  'USER_ROLES',
+  'ROLE_PERMISSIONS',
+  'ROLES',
+  'SUBSCRIPTION_FEATURE_SNAPSHOTS',
+  'SUBSCRIPTIONS',
+  'SUBSCRIPTION_PLANS',
   'TENANT_USERS',
   'USERS',
   'TENANTS',
@@ -52,6 +69,15 @@ const apiGrants = [
     'WEBSITE_SETTINGS',
   ].map((table) => ['READ', table]),
   ['READ', 'USERS'],
+  ...['STAFF_ASSIGNMENTS', 'USER_ROLES', 'ROLE_PERMISSIONS', 'ROLES', 'PERMISSIONS'].map(
+    (table) => ['READ', table],
+  ),
+  ...(step === 14
+    ? [
+        ['READ', 'SUBSCRIPTIONS'],
+        ['READ', 'SUBSCRIPTION_FEATURE_SNAPSHOTS'],
+      ]
+    : []),
   ['SELECT', 'RESOURCES'],
   [
     'INSERT',
@@ -66,22 +92,24 @@ const apiGrants = [
   ['SELECT', 'VW_AUTH_DASHBOARD_SESSIONS'],
   ['UPDATE', 'VW_AUTH_DASHBOARD_SESSIONS', 'IDLE_EXPIRES_AT_UTC,LAST_SEEN_AT_UTC'],
 ];
+const step14GrantDigest = 'c43d74ee9721c8fd4e1b65e2ddcec87238a2e415ebe443bb93fbb61f0d06a80d';
 let phase = 'protected-prerequisites';
 
 function prove(check) {
-  console.log(JSON.stringify({ event: 'step13.oracle', result: 'PASS', check }));
+  console.log(JSON.stringify({ event: `step${step}.oracle`, result: 'PASS', check }));
 }
 
 function reportFailure(error, failedPhase = phase) {
   console.error(
     JSON.stringify({
-      event: 'step13.oracle',
+      event: `step${step}.oracle`,
       result: 'FAIL',
       phase: failedPhase,
       code: /^[A-Z][A-Z_]+$/.test(error?.code ?? '') ? error.code : null,
       oracle: Number.isInteger(error?.errorNum) ? error.errorNum : null,
       driver: /^(?:NJS|DPI)-\d+$/.test(error?.code ?? '') ? error.code : null,
       line: Number(error?.stack?.match(/oracle-step13\.mjs:(\d+):\d+/)?.[1]) || null,
+      fixtureTable: fixtureTables.includes(error?.fixtureTable) ? error.fixtureTable : undefined,
     }),
   );
 }
@@ -94,13 +122,37 @@ function bindQueries(session) {
   return { execute, rows, count };
 }
 
-async function assertEmpty(db) {
+async function assertTablesEmpty(db, except = keep) {
   for (const { TABLE_NAME: table } of await db.rows('SELECT TABLE_NAME FROM USER_TABLES')) {
     assert.match(table, /^[A-Z][A-Z0-9_]*$/);
-    if (!keep.includes(table)) assert.equal(await db.count(table), 0);
+    if (!except.includes(table)) assert.equal(await db.count(table), 0, table);
   }
+}
+
+async function assertNoOutgoingGrants(db) {
   assert.equal(await db.count(outgoingObjectGrants), 0);
   assert.equal(await db.count('USER_COL_PRIVS_MADE'), 0);
+}
+
+async function assertEmpty(db) {
+  await assertTablesEmpty(db);
+  await assertNoOutgoingGrants(db);
+}
+
+async function removeVerifiedStep14Fixtures(session, db, proof) {
+  await assertTablesEmpty(db, [...keep, ...fixtureTables]);
+  await verifyCleanupDependencies(db, fixtureTables);
+  const inventory = await readStep14Fixtures(db, fixtureTables, proof);
+  try {
+    await db.execute(`LOCK TABLE ${fixtureTables.join(', ')} IN EXCLUSIVE MODE NOWAIT`);
+    assert.deepEqual(await readStep14Fixtures(db, fixtureTables, proof), inventory);
+    await deleteStep14Fixtures(db, inventory);
+    await assertTablesEmpty(db);
+    await session.commit();
+  } catch (error) {
+    await session.rollback();
+    throw error;
+  }
 }
 
 async function applyGrants(db) {
@@ -133,24 +185,22 @@ async function applyGrants(db) {
   }
 }
 
-async function cleanup(session, db) {
+async function cleanup(session, db, proof) {
   const failures = [];
   try {
-    assert.equal(
-      (
-        await db.rows(
-          "SELECT COUNT(*) AS N FROM USERS WHERE EMAIL_NORMALIZED NOT LIKE '%@step13.example.test'",
-        )
-      )[0].N,
-      0,
-    );
-    assert.equal(
-      (await db.rows("SELECT COUNT(*) AS N FROM TENANTS WHERE TENANT_CODE NOT LIKE 'S13-%'"))[0].N,
-      0,
-    );
-    for (const table of fixtureTables) await db.execute('DELETE FROM ' + table);
-    await session.commit();
+    if (step === 14) {
+      if (proof) await removeVerifiedStep14Fixtures(session, db, proof);
+    } else {
+      assert.equal(
+        await db.count("USERS WHERE EMAIL_NORMALIZED NOT LIKE '%@step13.example.test'"),
+        0,
+      );
+      assert.equal(await db.count("TENANTS WHERE TENANT_CODE NOT LIKE 'S13-%'"), 0);
+      for (const table of fixtureTables) await db.execute('DELETE FROM ' + table);
+      await session.commit();
+    }
   } catch (error) {
+    reportFailure(error, 'fixture-deletion');
     await session.rollback().catch(() => {});
     failures.push(error);
   }
@@ -257,12 +307,27 @@ async function seed(db) {
   );
   const userId = (await db.rows('SELECT USER_ID FROM USERS WHERE PUBLIC_ID=:id', { id: user }))[0]
     .USER_ID;
-  for (const { tenantId } of tenants)
+  const { ownerPermissions } = (
+    await import('../../apps/api/dist/modules/authorization/permissions.js')
+  ).default;
+  for (const { tenantId } of tenants) {
     await db.execute(
       `INSERT INTO TENANT_USERS (TENANT_ID,USER_ID,MEMBERSHIP_STATUS,PUBLIC_ID)
       VALUES (:tenantId,:userId,'ACTIVE',:id)`,
       { tenantId, userId, id: randomUUID() },
     );
+    const membershipId = (
+      await db.rows(
+        'SELECT MEMBERSHIP_ID FROM TENANT_USERS WHERE TENANT_ID=:tenantId AND USER_ID=:userId',
+        { tenantId, userId },
+      )
+    )[0].MEMBERSHIP_ID;
+    await assignRole(db, tenantId, membershipId, {
+      code: 'BUSINESS_OWNER',
+      system: 'Y',
+      permissions: ownerPermissions,
+    });
+  }
   for (const [audience, token] of Object.entries(tokens))
     await db.execute(
       `INSERT INTO AUTH_SESSIONS
@@ -274,6 +339,9 @@ async function seed(db) {
   return {
     tenants,
     tokens,
+    sessionDigests: Object.fromEntries(
+      Object.entries(tokens).map(([key, token]) => [key, digest(token)]),
+    ),
     sportCode: alphaSport.SPORT_CODE,
     foreignSportCode: betaSport.SPORT_CODE,
   };
@@ -321,6 +389,12 @@ async function liveWorkflows(session, db, fixtures, runtime, corpus) {
   const { AccountModule } = require('./dist/modules/auth/account.module.js');
   const { parseSessionConfig } = require('./dist/modules/auth/session-config.js');
   const { TenantRepositories } = require('./dist/modules/tenancy/tenant-repositories.js');
+  const { RouteAccess } = require('./dist/modules/authorization/route-access.js');
+  const {
+    resourceReadAccess,
+    resourceWriteAccess,
+  } = require('./dist/modules/authorization/permissions.js');
+  const { SubscriptionAccess } = require('./dist/modules/authorization/subscription-access.js');
   const {
     TenantModule,
     TenantMemberGuard,
@@ -366,7 +440,7 @@ async function liveWorkflows(session, db, fixtures, runtime, corpus) {
   const intercepted = {
     ...api,
     query(sql, binds) {
-      if (!barrier || !sql.includes('m.MEMBERSHIP_ID')) return api.query(sql, binds);
+      if (!barrier || !sql.startsWith('SELECT t.TENANT_ID')) return api.query(sql, binds);
       return api.withConnection(async (connection) => {
         await barrier.arrive(connection);
         return connection.execute(sql, binds);
@@ -375,6 +449,7 @@ async function liveWorkflows(session, db, fixtures, runtime, corpus) {
   };
   let changedResource;
   let closedTransaction;
+  let mutationScope;
   class PrivateProof {
     async read(request) {
       const context = memberScope(request);
@@ -390,6 +465,7 @@ async function liveWorkflows(session, db, fixtures, runtime, corpus) {
 
     async write(request) {
       const context = memberScope(request);
+      mutationScope = context;
       if (request.query.probe === 'rollback') {
         return repos.transaction(context, async (resources) => {
           assert.equal(await resources.rename(alpha.resource, 'Rolled back'), true);
@@ -434,21 +510,27 @@ async function liveWorkflows(session, db, fixtures, runtime, corpus) {
       return repos.website(context);
     }
   }
-  const decorate = (controller, method, decorator) => {
+  const decorate = (controller, method, decorator, access) => {
+    const descriptor = Object.getOwnPropertyDescriptor(controller.prototype, method);
     Req()(controller.prototype, method, 0);
-    decorator(
-      controller.prototype,
-      method,
-      Object.getOwnPropertyDescriptor(controller.prototype, method),
-    );
+    decorator(controller.prototype, method, descriptor);
+    RouteAccess(access)(controller.prototype, method, descriptor);
   };
   Controller('tenants/:tenantPublicId')(PrivateProof);
   UseGuards(TenantMemberGuard)(PrivateProof);
-  decorate(PrivateProof, 'read', Get('proof'));
-  decorate(PrivateProof, 'write', Post('proof'));
+  decorate(PrivateProof, 'read', Get('proof'), {
+    kind: 'tenant',
+    scope: 'branch',
+    access: resourceReadAccess,
+  });
+  decorate(PrivateProof, 'write', Post('proof'), {
+    kind: 'tenant',
+    scope: 'branch',
+    access: resourceWriteAccess,
+  });
   Controller('public/website')(PublicProof);
   UseGuards(WebsiteTenantGuard)(PublicProof);
-  decorate(PublicProof, 'show', Get());
+  decorate(PublicProof, 'show', Get(), { kind: 'public-website' });
   class LiveTestModule {}
   Module({})(LiveTestModule);
   try {
@@ -466,12 +548,20 @@ async function liveWorkflows(session, db, fixtures, runtime, corpus) {
       `SELECT * FROM ${owner}.CUSTOMERS WHERE 1=0`,
       `SELECT * FROM ${owner}.AUTH_SESSIONS WHERE 1=0`,
       `UPDATE ${owner}.RESOURCES SET TENANT_ID=TENANT_ID WHERE 1=0`,
+      ...(step === 14
+        ? [
+            `SELECT * FROM ${owner}.SUBSCRIPTION_PAYMENTS WHERE 1=0`,
+            `SELECT * FROM ${owner}.SUBSCRIPTION_INVOICES WHERE 1=0`,
+            `UPDATE ${owner}.SUBSCRIPTIONS SET SUBSCRIPTION_STATUS=SUBSCRIPTION_STATUS WHERE 1=0`,
+            `DELETE FROM ${owner}.ROLE_PERMISSIONS WHERE 1=0`,
+          ]
+        : []),
     ])
       await assert.rejects(
         () => api.query(sql),
         (error) => [942, 1031, 41900].includes(error?.errorNum),
       );
-    prove('restricted API identity and five exact access denials');
+    prove('restricted API identity and exact access denials');
 
     phase = 'http-session-and-tenant-race';
     app = await NestFactory.create(
@@ -490,7 +580,7 @@ async function liveWorkflows(session, db, fixtures, runtime, corpus) {
     const cookie = (raw = fixtures.tokens.dashboard) => '__Host-sportify_session=' + raw;
     const request = (
       route,
-      { method = 'GET', host = 'app.sportify.lk', headers = {}, timeoutMs = 15000 } = {},
+      { method = 'GET', host = 'app.sportify.lk', headers = {}, timeoutMs = 22000 } = {},
     ) =>
       new Promise((resolve, reject) => {
         const upstream = httpRequest(
@@ -637,6 +727,43 @@ async function liveWorkflows(session, db, fixtures, runtime, corpus) {
       'tenant-derived insert own mutation foreign IDs mixed bulk rollback and changed tenant/membership state',
     );
 
+    phase = 'roles-branches-and-revocation';
+    await assert.rejects(() => repos.resources(savedScopes.get(beta.id)).list(), {
+      code: 'FORBIDDEN',
+    });
+    if (step === 14) {
+      await checkRoles({
+        db,
+        session,
+        alpha,
+        beta,
+        scopes: savedScopes,
+        mutationScope,
+        repos,
+        read,
+      });
+      prove(
+        'role union, ALL/ANY, inactive roles, restricted branches, bulk denial and revocation barrier',
+      );
+      phase = 'subscription-boundaries-and-snapshot';
+      await checkSubscriptions({
+        db,
+        session,
+        tenant: alpha,
+        scope: savedScopes.get(alpha.id),
+        access: new SubscriptionAccess(api, owner, () => new Date('2026-01-10T00:00:00.000Z')),
+      });
+      prove(
+        'read-only effective subscription, frozen snapshot, unavailable commercial admission and overlap denial',
+      );
+    } else {
+      await db.execute(
+        "UPDATE TENANT_USERS SET MEMBERSHIP_STATUS='ACTIVE' WHERE TENANT_ID=:tenantId",
+        { tenantId: beta.tenantId },
+      );
+      await session.commit();
+    }
+
     phase = 'single-session-reuse';
     single = await createDatabase(runtime, 'api', singleObserved.factory);
     const ids = new Set();
@@ -682,6 +809,13 @@ async function liveWorkflows(session, db, fixtures, runtime, corpus) {
   }
   assert.equal(observed.state.closed, 1);
   assert.equal(singleObserved.state.closed, 1);
+  const loopback = new URL('http://[::ffff:127.0.0.1]').hostname;
+  return {
+    sessionDigests: fixtures.sessionDigests,
+    sourceHash: createHmac('sha256', browser.sourceKey)
+      .update('sportify.auth-source.v1\0' + loopback)
+      .digest('hex'),
+  };
 }
 
 try {
@@ -691,15 +825,26 @@ try {
     'ORACLE_API_PASSWORD',
   ].filter((name) => !process.env[name]);
   if (missing.length)
-    console.error(JSON.stringify({ event: 'step13.oracle.prerequisites', missing }));
+    console.error(JSON.stringify({ event: `step${step}.oracle.prerequisites`, missing }));
   assert.equal(missing.length, 0);
   const migration = parseMigrationConfig(process.env);
   assert.equal(migration.ORACLE_MIGRATION_SCHEMA, owner);
   assert.equal(migration.ORACLE_MIGRATION_USER, owner);
   assert.equal(migration.ORACLE_MIGRATION_DB_UNIQUE_NAME, target);
   assert.equal(process.env.ORACLE_MIGRATION_TEST_CONFIRM, 'isolated-disposable-empty');
-  const [option, ...remaining] = process.argv.slice(2);
-  assert.ok(remaining.length === 0 && [undefined, '--resume-after-install'].includes(option));
+  const [option, ...remaining] = step === 14 ? args.slice(1) : args;
+  const recoverRetained = step === 14 && option === '--recover-retained-step14-fixtures';
+  assert.ok(
+    remaining.length === 0 &&
+      (recoverRetained || [undefined, '--resume-after-install'].includes(option)),
+  );
+  if (step === 14) {
+    phase = 'step14-grant-manifest';
+    assert.equal(
+      createHash('sha256').update(JSON.stringify(apiGrants)).digest('hex'),
+      step14GrantDigest,
+    );
+  }
   const manifest = await loadManifest(fileURLToPath(new URL('../', import.meta.url)));
   assert.deepEqual(
     manifest.migrations.map(({ version }) => version),
@@ -741,6 +886,28 @@ try {
         await db.rows('SELECT TABLESPACE_NAME,MAX_BYTES FROM USER_TS_QUOTAS WHERE MAX_BYTES<>0'),
         [{ TABLESPACE_NAME: 'DATA', MAX_BYTES: 268435456 }],
       );
+      if (recoverRetained) {
+        phase = 'retained-fixture-preflight';
+        const verifyBaseline = async () => {
+          const { history, pending } = await statusSession(session, manifest);
+          assert.equal(history.length, 28);
+          assert.equal(pending.length, 0);
+          await verifyCatalog(session, manifest.migrations, owner);
+          await assertNoOutgoingGrants(db);
+        };
+        await verifyBaseline();
+        try {
+          await removeVerifiedStep14Fixtures(session, db, 'retained');
+        } catch (error) {
+          reportFailure(error);
+          throw error;
+        }
+        phase = 'recovery-postcheck';
+        await assertEmpty(db);
+        await verifyBaseline();
+        prove('verified retained fixtures removed; 28 migrations, catalog, seeds and zero grants');
+        return;
+      }
       if (!option) {
         phase = 'clean-install';
         assert.equal(await db.count('USER_OBJECTS'), 0);
@@ -754,19 +921,20 @@ try {
       await assertEmpty(db);
       prove('disposable 28-migration catalog and exact no-op replay');
       let failedPhase;
+      let fixtureProof;
       try {
         phase = 'disposable-only-grants-and-data';
         await applyGrants(db);
         const fixtures = await seed(db);
         await session.commit();
-        await liveWorkflows(session, db, fixtures, runtime, corpus);
+        fixtureProof = await liveWorkflows(session, db, fixtures, runtime, corpus);
       } catch (error) {
         failedPhase = phase;
         reportFailure(error, failedPhase);
         throw error;
       } finally {
         phase = 'cleanup';
-        await cleanup(session, db);
+        await cleanup(session, db, fixtureProof);
         await verifySession(session, owner, manifest);
         prove('runtime pools closed and no fixtures or grants remain');
         phase = failedPhase ?? 'complete';

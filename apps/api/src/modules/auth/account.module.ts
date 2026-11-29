@@ -36,6 +36,7 @@ import { authEmail } from './auth.dto.js';
 import { BrowserAuth } from './browser-security.js';
 import { createPasswordVerifier, passwordIsValid } from './password.js';
 import type { SessionConfig } from './session-config.js';
+import { RouteAccess } from '../authorization/route-access.js';
 
 class LoginDto implements LoginRequest {
   static readonly schema = z.strictObject({
@@ -69,7 +70,10 @@ class ResetConfirmDto implements PasswordResetConfirmation {
 
 interface AccountRequest extends ApiRequest {
   browserSession?: string | undefined;
-  principal?: { readonly audience: 'DASHBOARD'; readonly account: AccountProfile };
+}
+const sessions = new WeakMap<ApiRequest, AccountProfile>();
+export function accountSession(request: ApiRequest): AccountProfile | undefined {
+  return sessions.get(request);
 }
 
 @Injectable()
@@ -93,10 +97,10 @@ class CurrentSessionGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AccountRequest>();
-    request.principal = {
-      audience: 'DASHBOARD',
-      account: await this.accounts.me(request.browserSession, request.socket.remoteAddress),
-    };
+    sessions.set(
+      request,
+      await this.accounts.me(request.browserSession, request.socket.remoteAddress),
+    );
     return true;
   }
 }
@@ -110,6 +114,7 @@ class AccountController {
   ) {}
 
   @Get('csrf')
+  @RouteAccess({ kind: 'public-auth' })
   csrf(
     @Req() request: AccountRequest,
     @Res({ passthrough: true }) response: Response,
@@ -118,6 +123,7 @@ class AccountController {
   }
 
   @Post('login')
+  @RouteAccess({ kind: 'public-auth' })
   @HttpCode(200)
   async login(
     @Body() input: LoginDto,
@@ -135,13 +141,16 @@ class AccountController {
   }
 
   @Get('me')
+  @RouteAccess({ kind: 'account' })
   @UseGuards(CurrentSessionGuard)
   me(@Req() request: AccountRequest): SessionAccount {
-    if (!request.principal) throw new ApplicationError('UNAUTHENTICATED');
-    return { account: request.principal.account };
+    const account = accountSession(request);
+    if (!account) throw new ApplicationError('UNAUTHENTICATED');
+    return { account };
   }
 
   @Post('logout')
+  @RouteAccess({ kind: 'public-auth' })
   @HttpCode(204)
   async logout(
     @Req() request: AccountRequest,
@@ -159,6 +168,7 @@ class AccountController {
   }
 
   @Post('forgot-password')
+  @RouteAccess({ kind: 'public-auth' })
   @HttpCode(202)
   async requestReset(
     @Body() input: ResetRequestDto,
@@ -169,6 +179,7 @@ class AccountController {
   }
 
   @Post('reset-password')
+  @RouteAccess({ kind: 'public-auth' })
   @HttpCode(200)
   async confirmReset(
     @Body() input: ResetConfirmDto,

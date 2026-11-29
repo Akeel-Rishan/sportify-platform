@@ -1,0 +1,7 @@
+# Roles and permissions
+
+Every action is resolved from the verified membership, its tenant's role assignments, active roles, role-permission rows and stable permission codes. The permission query also checks the current eligible account, membership and tenant. The session carries identity and does not carry a permission snapshot. The permission engine uses a union of active role grants with explicit, nonempty ALL or ANY requirements. Unknown and reserved codes fail closed. There is no deny-rule precedence or name-based grant.
+
+The approved `BUSINESS_OWNER` system role gets the existing 19-code D-30 allowlist. Ordinary roles receive exactly the permissions granted in Oracle and remain branch-scoped. D-30 keeps the Manager and Receptionist defaults inactive with no grants. Their concrete default action sets and any broader staff scopes require approval under Q-17/Q-18. Synthetic Manager and Receptionist assignments in the test suite exercise the engine without setting production defaults. The reserved `subscription.manage` and platform codes cannot be used as tenant action requirements. New tenant codes need catalog and role mapping review. [D-30 and open decisions](../planning/decision-register.md)
+
+No application migrations or runtime grants are part of this change. The future rollout of a real tenant action endpoint needs exact least-privilege reads for its policy data and separate operational approval. Existing registration owner seeding reuses the same checked-in allowlist.

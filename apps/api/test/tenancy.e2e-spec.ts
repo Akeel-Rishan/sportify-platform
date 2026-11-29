@@ -6,6 +6,7 @@ import { Controller, Get, Inject, Module, Post, Req, UseGuards } from '@nestjs/c
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { Database, SqlBinds, SqlConnection } from '@sportify/database';
+import { DatabaseError } from '@sportify/database';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { configureApp } from '../src/bootstrap/configure-app.js';
 import { ApplicationError } from '../src/common/errors/application-error.js';
@@ -14,6 +15,13 @@ import type { ApiRequest } from '../src/common/middleware/request-context.js';
 import { AccountService } from '../src/modules/auth/account.service.js';
 import { BrowserAuth, newSessionSecret } from '../src/modules/auth/browser-security.js';
 import { parseSessionConfig } from '../src/modules/auth/session-config.js';
+import { RouteAccess } from '../src/modules/authorization/route-access.js';
+import { assertRoutePolicies } from '../src/modules/authorization/route-policy.js';
+import { SubscriptionAccess } from '../src/modules/authorization/subscription-access.js';
+import {
+  resourceReadAccess,
+  resourceWriteAccess,
+} from '../src/modules/authorization/permissions.js';
 import { TenantRepositories } from '../src/modules/tenancy/tenant-repositories.js';
 import {
   memberScope,
@@ -52,37 +60,60 @@ const config = parseSessionConfig(
 @Controller('public/website')
 @UseGuards(WebsiteTenantGuard)
 class WebsiteTestController {
-  constructor(@Inject(TenantRepositories) private readonly repos: TenantRepositories) {}
+  constructor(
+    @Inject(TenantRepositories) private readonly repos: TenantRepositories,
+    @Inject(SubscriptionAccess) private readonly subscriptions: SubscriptionAccess,
+  ) {}
 
   @Get()
+  @RouteAccess({ kind: 'public-website' })
   show(@Req() request: ApiRequest) {
     const scope = websiteScope(request);
     expect(() => this.repos.resources(scope as never)).toThrow(ApplicationError);
     return this.repos.website(scope);
+  }
+
+  @Get('admission-check')
+  @RouteAccess({ kind: 'public-website', subscription: 'new-public-booking' })
+  admission() {
+    return { admitted: true };
+  }
+
+  @Get('recovery-check')
+  @RouteAccess({ kind: 'public-website' })
+  recovery(@Req() request: ApiRequest) {
+    return this.subscriptions.require(websiteScope(request), 'renewal-recovery');
   }
 }
 
 @Controller('tenants/:tenantPublicId')
 @UseGuards(TenantMemberGuard)
 class WorkspaceTestController {
-  constructor(@Inject(TenantRepositories) private readonly repos: TenantRepositories) {}
+  constructor(
+    @Inject(TenantRepositories) private readonly repos: TenantRepositories,
+    @Inject(SubscriptionAccess) private readonly subscriptions: SubscriptionAccess,
+  ) {}
 
   @Get('totals')
+  @RouteAccess({ kind: 'tenant', access: resourceReadAccess, scope: 'branch' })
   totals(@Req() request: ApiRequest) {
     return this.repos.resources(memberScope(request)).totals();
   }
 
   @Post('totals')
+  @RouteAccess({ kind: 'tenant', access: resourceReadAccess, scope: 'branch' })
   mutation(@Req() request: ApiRequest) {
     return this.repos.resources(memberScope(request)).totals();
   }
 
   @Get('resources')
+  @RouteAccess({ kind: 'tenant', access: resourceReadAccess, scope: 'branch' })
   forbiddenWrite(@Req() request: ApiRequest) {
     return this.repos.transaction(memberScope(request), () => Promise.resolve());
   }
 
   @Post('resources')
+  @RouteAccess({ kind: 'tenant', access: resourceWriteAccess, scope: 'branch' })
   write(@Req() request: ApiRequest) {
     const first = tenantA;
     const second = tenantB;
@@ -101,6 +132,65 @@ class WorkspaceTestController {
       mixed: await resources.deactivate([first, second]),
     }));
   }
+
+  @Post('bulk')
+  @RouteAccess({ kind: 'tenant', access: resourceWriteAccess, scope: 'branch' })
+  bulk(@Req() request: ApiRequest) {
+    const cases = {
+      empty: [],
+      duplicate: [tenantA, tenantA],
+      oversized: Array.from({ length: 101 }, () => randomUUID()),
+    };
+    const ids = cases[request.query.case as keyof typeof cases];
+    return this.repos.transaction(memberScope(request), (resources) => resources.deactivate(ids));
+  }
+
+  @Get('feature')
+  @RouteAccess({ kind: 'tenant', access: resourceReadAccess, scope: 'branch' })
+  async feature(@Req() request: ApiRequest) {
+    return { entitlement: await this.subscriptions.feature(memberScope(request), 'fixture.limit') };
+  }
+
+  @Get('all')
+  @RouteAccess({
+    kind: 'tenant',
+    scope: 'branch',
+    access: { mode: 'all', codes: ['resource.read', 'report.read'] },
+  })
+  all() {
+    return { allowed: true };
+  }
+
+  @Get('any')
+  @RouteAccess({
+    kind: 'tenant',
+    scope: 'branch',
+    access: { mode: 'any', codes: ['resource.read', 'report.read'] },
+  })
+  any() {
+    return { allowed: true };
+  }
+
+  @Get('direct')
+  @RouteAccess({
+    kind: 'tenant',
+    scope: 'branch',
+    access: { mode: 'all', codes: ['location.read'] },
+  })
+  direct(@Req() request: ApiRequest) {
+    return this.repos.resources(memberScope(request)).list();
+  }
+
+  @Get('history')
+  @RouteAccess({
+    kind: 'tenant',
+    scope: 'branch',
+    access: resourceReadAccess,
+    subscription: 'historical-read',
+  })
+  history(@Req() request: ApiRequest) {
+    return this.repos.resources(memberScope(request)).totals();
+  }
 }
 
 @Module({})
@@ -113,6 +203,56 @@ class UnguardedTestController {
   @Get()
   show() {
     return { accidental: 'disclosure' };
+  }
+  @Get('public')
+  @RouteAccess({ kind: 'public-dashboard' })
+  declaredPublic() {
+    return { accidental: 'disclosure' };
+  }
+}
+
+@Controller('admin')
+class PlatformTestController {
+  @Get('private')
+  @RouteAccess({ kind: 'platform' })
+  privateRoute() {
+    return { accidental: 'platform disclosure' };
+  }
+
+  @Get('public')
+  @RouteAccess({ kind: 'public-dashboard' })
+  publicOverride() {
+    return { accidental: 'platform disclosure' };
+  }
+}
+
+@Controller('account-policy-proof')
+class AccountPolicyTestController {
+  @Get()
+  @RouteAccess({ kind: 'account' })
+  show() {
+    return { accidental: 'account disclosure' };
+  }
+
+  @Get('invalid')
+  @RouteAccess({ kind: 'invalid' } as never)
+  invalid() {
+    return { accidental: 'invalid policy disclosure' };
+  }
+}
+
+class ClassifiedBase {
+  @Get()
+  @RouteAccess({ kind: 'public-dashboard' })
+  show() {
+    return {};
+  }
+}
+
+class UnclassifiedOverride extends ClassifiedBase {
+  @Get()
+  override show() {
+    return super.show();
   }
 }
 
@@ -130,16 +270,51 @@ describe('tenant HTTP boundary', () => {
     [tenantB, '52'],
   ]);
   let published = true;
+  let permissionUnavailable = false;
+  let subscriptionUnavailable = false;
+  let snapshot: 'absent' | 'unavailable' | undefined;
   let url: URL;
   let app: NestExpressApplication;
   const statements: { sql: string; binds: SqlBinds | undefined }[] = [];
+  const permissions = new Map<string, string[]>([
+    ['41', ['resource.read', 'resource.manage', 'location.read']],
+    ['52', ['resource.read']],
+  ]);
+  const permissionRows = (binds: SqlBinds | undefined) =>
+    (permissions.get(String(binds?.tenantId)) ?? []).map((code) => ({ PERMISSION_CODE: code }));
 
   beforeAll(async () => {
     query.mockImplementation((sql, binds) => {
       function result(row: unknown) {
         return Promise.resolve({ rows: row ? [row] : [] });
       }
-      if (sql.includes('m.MEMBERSHIP_ID') && binds?.accountPublicId === account) {
+      if (sql.startsWith('SELECT DISTINCT pp.PERMISSION_CODE')) {
+        if (permissionUnavailable) return Promise.reject(new DatabaseError('unavailable'));
+        return Promise.resolve({ rows: permissionRows(binds) });
+      }
+      if (sql.includes('AS HAS_HISTORY')) {
+        if (subscriptionUnavailable) return Promise.reject(new DatabaseError('unavailable'));
+        if (snapshot)
+          return result({
+            TENANT_STATUS: 'ACTIVE',
+            SUBSCRIPTION_ID: '17',
+            PLAN_ID: '23',
+            SUBSCRIPTION_STATUS: 'ACTIVE',
+            STARTS_AT: '2000-01-01T00:00:00.000000',
+            ENDS_AT: '2099-01-01T00:00:00.000000',
+            HAS_HISTORY: 'N',
+          });
+        return result({
+          TENANT_STATUS: 'SUSPENDED',
+          SUBSCRIPTION_ID: null,
+          HAS_HISTORY: 'N',
+        });
+      }
+      if (sql.includes('.SUBSCRIPTION_FEATURE_SNAPSHOTS')) {
+        if (snapshot === 'unavailable') return Promise.reject(new DatabaseError('unavailable'));
+        return result(null);
+      }
+      if (sql.startsWith('SELECT t.TENANT_ID') && binds?.accountPublicId === account) {
         const candidate = String(binds.tenantPublicId);
         const id = allowed.get(candidate);
         return result(
@@ -160,7 +335,9 @@ describe('tenant HTTP boundary', () => {
     });
     const result = { rows: [], rowsAffected: 0 };
     const connection: SqlConnection = {
-      execute: (sql, binds) => {
+      execute: <Row>(sql: string, binds?: SqlBinds) => {
+        if (sql.startsWith('SELECT DISTINCT pp.PERMISSION_CODE'))
+          return Promise.resolve({ rows: permissionRows(binds) as Row[] });
         statements.push({ sql, binds });
         return Promise.resolve(result);
       },
@@ -191,7 +368,13 @@ describe('tenant HTTP boundary', () => {
             exports: [BrowserAuth, AccountService],
           }),
         ],
-        controllers: [WebsiteTestController, WorkspaceTestController, UnguardedTestController],
+        controllers: [
+          WebsiteTestController,
+          WorkspaceTestController,
+          UnguardedTestController,
+          PlatformTestController,
+          AccountPolicyTestController,
+        ],
       },
       { logger: false, abortOnError: false },
     );
@@ -369,7 +552,116 @@ describe('tenant HTTP boundary', () => {
       'bs.TENANT_ID = l.TENANT_ID AND bs.BUSINESS_ID = l.BUSINESS_ID',
     );
     expect(statements[5]?.sql).toContain('candidate.TENANT_ID = :tenantId');
+    expect(statements[5]?.sql).toContain('sa.LOCATION_ID = candidate.LOCATION_ID');
     expect(statements[5]?.binds).toMatchObject({ item0: tenantA, item1: tenantB, expected: 2 });
+    for (const example of ['empty', 'duplicate', 'oversized']) {
+      const bulk = '/api/v1/tenants/' + tenantA + '/bulk?case=' + example;
+      expect(await wire('POST ' + bulk + ' HTTP/1.1', base)).toMatch(/^HTTP\/1\.1 400/);
+    }
+    expect(statements).toHaveLength(6);
+  });
+
+  it('rejects website recovery, unbound account access and malformed route policy', async () => {
+    expect(await wire('GET ' + website + '/recovery-check HTTP/1.1', ['Host: ' + site])).toMatch(
+      /^HTTP\/1\.1 403/,
+    );
+    const response = await wire('GET /api/v1/account-policy-proof HTTP/1.1', [
+      'Host: ' + dashboard,
+      'Cookie: ' + dashboardCookie(),
+    ]);
+    expect(response).toMatch(/^HTTP\/1\.1 401/);
+    expect(response).not.toContain('account disclosure');
+    const invalid = await wire('GET /api/v1/account-policy-proof/invalid HTTP/1.1', [
+      'Host: ' + dashboard,
+      'Cookie: ' + dashboardCookie(),
+    ]);
+    expect(invalid).toMatch(/^HTTP\/1\.1 500/);
+    expect(invalid).not.toContain('invalid policy disclosure');
+  });
+
+  it('returns no entitlement without a frozen snapshot and fails closed on snapshot outages', async () => {
+    const route = 'GET /api/v1/tenants/' + tenantA + '/feature HTTP/1.1';
+    const headers = ['Host: ' + dashboard, 'Cookie: ' + dashboardCookie()];
+    snapshot = 'absent';
+    try {
+      const response = await wire(route, headers);
+      expect(response).toMatch(/^HTTP\/1\.1 200/);
+      expect(response).toContain('"entitlement":null');
+      expect(query).toHaveBeenCalledWith(
+        expect.stringContaining('.SUBSCRIPTION_FEATURE_SNAPSHOTS'),
+        {
+          tenantId: '41',
+          termId: '17',
+          featureCode: 'fixture.limit',
+        },
+      );
+      snapshot = 'unavailable';
+      expect(await wire(route, headers)).toMatch(/^HTTP\/1\.1 503/);
+    } finally {
+      snapshot = undefined;
+    }
+  });
+
+  it('applies ALL and ANY and denies new requests and direct service calls after a grant disappears', async () => {
+    const prefix = '/api/v1/tenants/' + tenantA;
+    const headers = [
+      'Host: ' + dashboard,
+      'Cookie: ' + dashboardCookie(),
+      'X-Role: BUSINESS_OWNER',
+    ];
+    const read = (route: string) => wire('GET ' + prefix + '/' + route + ' HTTP/1.1', headers);
+    expect(await read('any')).toMatch(/^HTTP\/1\.1 200/);
+    expect(await read('all')).toMatch(/^HTTP\/1\.1 403/);
+    const previous = permissions.get('41')!;
+    permissions.set('41', ['location.read']);
+    try {
+      expect(await read('any')).toMatch(/^HTTP\/1\.1 403/);
+      expect(await read('direct')).toMatch(/^HTTP\/1\.1 403/);
+      expect(await wire('GET ' + workspace(tenantB) + ' HTTP/1.1', headers)).toMatch(
+        /^HTTP\/1\.1 200/,
+      );
+    } finally {
+      permissions.set('41', previous);
+    }
+  });
+
+  it('rejects missing route metadata and a public annotation on a private namespace', async () => {
+    expect(() => assertRoutePolicies([UnguardedTestController])).toThrow(
+      /Missing route access policy/,
+    );
+    expect(() => assertRoutePolicies([ClassifiedBase])).not.toThrow();
+    expect(() => assertRoutePolicies([UnclassifiedOverride])).toThrow(/UnclassifiedOverride.show/);
+    const route = '/api/v1/tenants/' + tenantA + '/unguarded/public';
+    expect(await wire('GET ' + route + ' HTTP/1.1', ['Host: ' + dashboard])).toMatch(
+      /^HTTP\/1\.1 403/,
+    );
+    expect(await wire('GET ' + website + '/admission-check HTTP/1.1', ['Host: ' + site])).toMatch(
+      /^HTTP\/1\.1 403/,
+    );
+  });
+
+  it('blocks platform access and treats authorization infrastructure failure as unavailable', async () => {
+    const auth = ['Host: ' + dashboard, 'Cookie: ' + dashboardCookie(), 'X-Admin: true'];
+    expect(await wire('GET /api/v1/admin/private HTTP/1.1', auth)).toMatch(/^HTTP\/1\.1 401/);
+    expect(await wire('GET /api/v1/admin/public HTTP/1.1', auth)).toMatch(/^HTTP\/1\.1 403/);
+    expect(await wire('HEAD /api/v1/admin/public HTTP/1.1', auth)).toMatch(/^HTTP\/1\.1 403/);
+    permissionUnavailable = true;
+    try {
+      expect(await wire('GET ' + workspace() + ' HTTP/1.1', auth)).toMatch(/^HTTP\/1\.1 503/);
+    } finally {
+      permissionUnavailable = false;
+    }
+    subscriptionUnavailable = true;
+    try {
+      expect(await wire('GET /api/v1/tenants/' + tenantA + '/history HTTP/1.1', auth)).toMatch(
+        /^HTTP\/1\.1 200/,
+      );
+      expect(await wire('GET ' + website + '/admission-check HTTP/1.1', ['Host: ' + site])).toMatch(
+        /^HTTP\/1\.1 503/,
+      );
+    } finally {
+      subscriptionUnavailable = false;
+    }
   });
 
   it('works through a real local preserving proxy that removes competing authority fields', async () => {

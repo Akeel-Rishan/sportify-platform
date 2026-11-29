@@ -6,6 +6,7 @@ import {
   verificationEvent,
 } from '@sportify/verification-email';
 import { ApplicationError } from '../../common/errors/application-error.js';
+import { ownerPermissions } from '../authorization/permissions.js';
 import type { RegistrationConfig } from './auth-config.js';
 import type { ConfirmDto, RegisterDto } from './auth.dto.js';
 import { createPasswordEncoder } from './password.js';
@@ -14,27 +15,6 @@ import { createAbuseControls, uniqueViolation } from './abuse-controls.js';
 export type RegistrationOwner = 'SPORTIFY_SCHEMA_OWNER' | 'SPORTIFY_STEP11_TEST_OWNER';
 export type RegistrationSourceScope = 'ISSUE' | 'CONFIRM';
 
-const ownerPermissions = [
-  'business.read',
-  'business.manage',
-  'location.read',
-  'location.manage',
-  'resource.read',
-  'resource.manage',
-  'booking.read',
-  'booking.create',
-  'booking.cancel',
-  'booking.manage',
-  'payment.read',
-  'payment.record',
-  'payment.refund',
-  'staff.manage',
-  'report.read',
-  'website.manage',
-  'subscription.read',
-  'customer.read',
-  'customer.manage',
-] as const;
 const permissionBinds = Object.fromEntries(
   ownerPermissions.map((permission, index) => [`p${index}`, permission]),
 );

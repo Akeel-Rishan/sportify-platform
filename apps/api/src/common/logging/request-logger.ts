@@ -21,7 +21,17 @@ export interface RequestErrorRecord {
   classification: 'unexpected_exception' | 'http_server_error';
 }
 
-export type RequestLogRecord = RequestCompletionRecord | RequestErrorRecord;
+interface AuthorizationDenial {
+  timestamp: string;
+  severity: 'warn';
+  service: 'sportify-api';
+  event: 'http.authorization.denied';
+  requestId: string;
+  policy: string;
+  classification: 'FORBIDDEN' | 'UNAUTHENTICATED';
+}
+
+export type RequestLogRecord = RequestCompletionRecord | RequestErrorRecord | AuthorizationDenial;
 export type LogSink = (record: RequestLogRecord) => void;
 
 export class RequestLogger {
@@ -47,6 +57,22 @@ export class RequestLogger {
       service: 'sportify-api',
       event: 'http.request.error',
       requestId,
+      classification,
+    });
+  }
+
+  denied(
+    requestId: string,
+    policy: string,
+    classification: AuthorizationDenial['classification'],
+  ): void {
+    this.write({
+      timestamp: new Date().toISOString(),
+      service: 'sportify-api',
+      severity: 'warn',
+      event: 'http.authorization.denied',
+      requestId,
+      policy,
       classification,
     });
   }

@@ -2,6 +2,8 @@
 
 ## Current verification
 
+Step 14 introduces the [authorization matrix](security/authorization-matrix.md), [roles and permissions](security/roles-and-permissions.md), [branch access](security/branch-access.md) and [subscription guards](security/subscription-guards.md). [Verification](security/authorization-tests.md)
+
 **Step 13 tenant resolution passed and is owner-approved for application-level and development Oracle scope.** Mandatory pre-production ingress and authentication activation gates remain open. See [request surfaces](security/tenant-resolution.md), [host and proxy trust](security/host-and-proxy-trust.md), [tenant-scoped repositories](security/tenant-scoped-repositories.md) and [final verification](security/step13-verification.md).
 
 **Step 12 account authentication is owner-approved and development integration passed.** The application owner has 28 verified migrations and the exact reviewed runtime grants. Public account routes remain disabled. See the [account API](auth/login-and-logout.md), [sessions](auth/server-side-sessions.md), [password reset](auth/password-reset.md), [browser boundary](auth/browser-security.md), [isolated verification](auth/step12-verification.md) and [development verification](auth/step12-development-integration.md#application-verification-results).

@@ -17,7 +17,10 @@ import { createPasswordEncoder, type createPasswordVerifier } from './password.j
 import type { SessionConfig } from './session-config.js';
 
 export type AccountOwner =
-  'SPORTIFY_SCHEMA_OWNER' | 'SPORTIFY_STEP12_TEST_OWNER' | 'SPORTIFY_STEP13_TEST_OWNER';
+  | 'SPORTIFY_SCHEMA_OWNER'
+  | 'SPORTIFY_STEP12_TEST_OWNER'
+  | 'SPORTIFY_STEP13_TEST_OWNER'
+  | 'SPORTIFY_STEP14_TEST_OWNER';
 type AccountRow = { USER_ID: string; PUBLIC_ID: string; FULL_NAME: string };
 type LoginRow = AccountRow & { PASSWORD_HASH: string };
 type ResetRow = AccountRow & { RESET_ID: string; TOKEN_KEY_VERSION: string };
@@ -46,6 +49,7 @@ export class AccountService {
         'SPORTIFY_SCHEMA_OWNER',
         'SPORTIFY_STEP12_TEST_OWNER',
         'SPORTIFY_STEP13_TEST_OWNER',
+        'SPORTIFY_STEP14_TEST_OWNER',
       ].includes(owner)
     )
       throw new Error('An approved account authentication schema is required.');

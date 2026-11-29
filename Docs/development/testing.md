@@ -1,5 +1,9 @@
 # Testing and verification
 
+## Step 14 authorization
+
+The local suite covers route completeness, tenant role and service defenses, and UTC subscription boundaries. The [isolated Oracle instructions](../security/authorization-tests.md) pin the Step 14 disposable owner and the exact read grants needed by the test. Use the Windows formatting method below if root enumeration is blocked.
+
 ## Step 13 tenant resolution
 
 On Windows, repository-wide Prettier enumeration can stop with `EPERM` in the ignored `tmp/step05-python/pypdf` directory. Use `git ls-files --cached --others --exclude-standard -z` to enumerate tracked and unignored new source paths. Pass those paths to `prettier --check --ignore-unknown` in batches within the Windows argument limit, using the repository's existing Prettier ignore rules. The closeout checked 584 paths with this method.

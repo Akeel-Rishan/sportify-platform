@@ -1,5 +1,9 @@
 # Requirements traceability
 
+## Step 14 authorization
+
+D-37 covers the authorization scope. REQ-002 and REQ-003 have method-policy, tenant and branch enforcement with live Oracle evidence for role unions, branch filtering before pagination and aggregation, mixed-branch atomicity and revocation committed before DML. REQ-004 retains independent administrator authentication requirements. REQ-042 has live read-only term, frozen snapshot and recovery evidence. Positive admission and quota-consuming workflows remain gated. D-38 records conditional approval, successful isolated recovery and rerun, and successful read-only application-owner verification of the ledger, catalog, seeds and runtime privileges. D-39 records final owner approval for the verified application and development Oracle scope. [Matrix](../security/authorization-matrix.md) · [Engineering review](../security/authorization-tests.md)
+
 ## Step 13 tenant resolution
 
 D-36 records final owner approval for the verified application and development Oracle scope. REQ-002 has isolated Oracle evidence for membership and repository isolation, including concurrent tenant reads, cross-tenant write denials, rollback and pool reuse. REQ-036 has host parsing, local proxy and published Oracle mapping evidence. Deployed ingress, direct-origin restrictions, TLS and cache isolation remain mandatory under REQ-036 and REQ-058. REQ-003, REQ-004 and REQ-011 retain their separate role, administrator and resource product workflows. REQ-059 has request IDs and safe resolved tenant identifiers for the tested paths. Authentication and email activation retain the Step 11 and Step 12 release gates. [D-36](decision-register.md#d-36--step-13-final-owner-approval) · [Final verification](../security/step13-verification.md)

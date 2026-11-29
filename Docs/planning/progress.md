@@ -1,8 +1,12 @@
 # SPORTIFY progress
 
+## Step 14 authorization
+
+29 November 2026. **Verified, completed and owner-approved for the application and development Oracle scope.** Under D-38, corrected cleanup removed 74 verified synthetic rows and the complete resume run exited 0 with zero fixtures and zero temporary grants. The independent read-only check of `SPORTIFY_SCHEMA_OWNER` on `fce953xa` passed all 28 applied checksums with zero pending, the exact 50-table catalog, eight sports, 20 permissions and the exact API and worker grants. Both public auth flags were disabled. All 291 local tests passed. D-39 records final owner approval. Role defaults and commercial decisions remain open under D-37, and Step 15 awaits the owner's scope. [Owner approval](decision-register.md#d-39--step-14-final-owner-approval) · [Engineering review](../security/authorization-tests.md)
+
 ## Step 13 tenant resolution and scoped repositories
 
-28 November 2026. **Verified, passed and owner-approved for application-level and development Oracle scope.** The scoped suite passed on the designated disposable owner, covering separate Oracle sessions for parallel tenant requests, scoped reads and writes, cross-tenant denials, rollback, privilege checks and pool reuse. Both owners passed the 28-migration catalog checks, and the disposable schema retained zero fixtures or temporary grants. Deployed ingress, TLS, cache separation and the prior authentication and delivery release gates are mandatory before production. Step 14 awaits separate scope approval. [D-36](decision-register.md#d-36--step-13-final-owner-approval) · [Final verification](../security/step13-verification.md)
+28 November 2026. **Verified, passed and owner-approved for application-level and development Oracle scope.** The scoped suite passed on the designated disposable owner, covering separate Oracle sessions for parallel tenant requests, scoped reads and writes, cross-tenant denials, rollback, privilege checks and pool reuse. Both owners passed the 28-migration catalog checks, and the disposable schema retained zero fixtures or temporary grants. Deployed ingress, TLS, cache separation and the prior authentication and delivery release gates are mandatory before production. [D-36](decision-register.md#d-36--step-13-final-owner-approval) · [Final verification](../security/step13-verification.md)
 
 ## Step 12 account authentication
 

@@ -6,7 +6,7 @@ import { RequestLogger, type LogSink } from '../common/logging/request-logger.js
 import { requestContext } from '../common/middleware/request-context.js';
 import { DtoValidationPipe } from '../common/validation/dto-validation.pipe.js';
 import { hostBoundary, type HostPolicy } from '../modules/tenancy/host-boundary.js';
-import { TenantBoundaryInterceptor } from '../modules/tenancy/tenant.module.js';
+import { RoutePolicyInterceptor } from '../modules/authorization/route-policy.js';
 
 export function configureApp(
   app: NestExpressApplication,
@@ -21,7 +21,7 @@ export function configureApp(
   // Keep the parser's byte cap and enforce the count on the complete field list.
   app.getHttpServer().maxHeadersCount = 0;
   app.use(hostBoundary(hosts));
-  app.useGlobalInterceptors(new TenantBoundaryInterceptor());
+  app.useGlobalInterceptors(new RoutePolicyInterceptor(logger));
   const preventAuthCaching: RequestHandler = (_request, response, next) => {
     response.setHeader('Cache-Control', 'no-store');
     next();

@@ -1,3 +1,4 @@
+import { RouteAccess } from '../../src/modules/authorization/route-access.js';
 import 'reflect-metadata';
 import {
   Body,
@@ -41,56 +42,66 @@ export class ProofDto {
 @Controller('proof')
 class ProofController {
   @Get('data')
+  @RouteAccess({ kind: 'public-dashboard' })
   data() {
     return { success: true, data: 'payload', requestId: 'payload-value' };
   }
 
   @Post('dto')
+  @RouteAccess({ kind: 'public-dashboard' })
   dto(@Body() payload: ProofDto) {
     return payload;
   }
 
   @Get('undefined')
+  @RouteAccess({ kind: 'public-dashboard' })
   nothing(): undefined {
     return undefined;
   }
 
   @Get('no-content')
+  @RouteAccess({ kind: 'public-dashboard' })
   @HttpCode(204)
   noContent() {
     return { ignored: true };
   }
 
   @Get('not-modified')
+  @RouteAccess({ kind: 'public-dashboard' })
   @HttpCode(304)
   notModified() {
     return { ignored: true };
   }
 
   @Get('redirect')
+  @RouteAccess({ kind: 'public-dashboard' })
   @Redirect('/api/v1/health', 302)
   redirect() {
     return { url: '/api/v1/health' };
   }
 
   @Get('file')
+  @RouteAccess({ kind: 'public-dashboard' })
   file() {
     return new StreamableFile(Buffer.from('test-only-file'), { type: 'text/plain' });
   }
 
   @Get('raw')
+  @RouteAccess({ kind: 'public-dashboard' })
   @BypassEnvelope()
   raw(@Res() response: Response): void {
     response.type('text/plain').send('test-only-raw');
   }
 
   @Get('aborted')
+  @RouteAccess({ kind: 'public-dashboard' })
   @BypassEnvelope()
   aborted(@Res() response: Response): void {
     response.flushHeaders();
   }
 
   @Get('sent')
+  @RouteAccess({ kind: 'public-dashboard' })
   @BypassEnvelope()
   sent(@Res() response: Response): never {
     response.type('text/plain').send('already-sent');
@@ -98,16 +109,19 @@ class ProofController {
   }
 
   @Get('conflict')
+  @RouteAccess({ kind: 'public-dashboard' })
   conflict(): never {
     throw new ApplicationError('CONFLICT');
   }
 
   @Get('unexpected')
+  @RouteAccess({ kind: 'public-dashboard' })
   unexpected(): never {
     throw new Error(SENTINEL);
   }
 
   @Get('framework/:status')
+  @RouteAccess({ kind: 'public-dashboard' })
   framework(@Param('status') status: string): never {
     throw new HttpException(
       { message: SENTINEL, details: SENTINEL, secret: SENTINEL },
@@ -116,22 +130,26 @@ class ProofController {
   }
 
   @Get('challenge')
+  @RouteAccess({ kind: 'public-dashboard' })
   challenge(): never {
     throw new ApplicationError('UNAUTHENTICATED', { 'WWW-Authenticate': 'Bearer' });
   }
 
   @Get('retry')
+  @RouteAccess({ kind: 'public-dashboard' })
   @Header('Vary', 'Accept')
   retry(): never {
     throw new ApplicationError('RATE_LIMITED', { 'Retry-After': '30' });
   }
 
   @Get('method')
+  @RouteAccess({ kind: 'public-dashboard' })
   method(): never {
     throw new ApplicationError('METHOD_NOT_ALLOWED', { Allow: 'GET' });
   }
 
   @Get('parallel/:value')
+  @RouteAccess({ kind: 'public-dashboard' })
   async parallel(@Param('value') value: string) {
     await new Promise<void>((resolve) => setImmediate(resolve));
     return { value };

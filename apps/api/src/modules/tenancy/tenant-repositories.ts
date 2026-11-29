@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { Database, SqlConnection } from '@sportify/database';
 import { ApplicationError } from '../../common/errors/application-error.js';
+import {
+  MembershipPermissions,
+  resourceReadAccess,
+  resourceWriteAccess,
+} from '../authorization/permissions.js';
 import { publicIdPattern } from './host-boundary.js';
 import {
   publishedWebsite,
@@ -38,28 +43,40 @@ function resourceRead(owner: TenantOwner): string {
     WHERE r.TENANT_ID = :tenantId`;
 }
 
-function resourceReader(sql: SqlConnection, owner: TenantOwner, tenantId: string) {
+function resourceReader(sql: SqlConnection, owner: TenantOwner, access: MembershipPermissions) {
+  const binds = { ...access.binds, requiredPermission: resourceReadAccess.codes[0] };
+  const canReadBranch = access.branchPredicate('resource', false);
+  async function requireRead(): Promise<void> {
+    await access.require(resourceReadAccess, 'branch');
+  }
   return Object.freeze({
-    async find(publicId: string) {
+    async find(publicId: string, locationPublicId?: string) {
       validPublicId(publicId);
+      if (locationPublicId !== undefined) validPublicId(locationPublicId);
+      await requireRead();
       const { rows } = await sql.execute<ResourceRead>(
-        resourceRead(owner) + ' AND r.PUBLIC_ID = :publicId',
-        { tenantId, publicId },
+        resourceRead(owner) +
+          ` AND r.PUBLIC_ID = :publicId AND ${canReadBranch}
+          AND (:locationPublicId IS NULL OR l.PUBLIC_ID = :locationPublicId)`,
+        { ...binds, publicId, locationPublicId: locationPublicId ?? null },
       );
       return rows?.[0] ?? null;
     },
     async list() {
+      await requireRead();
       const { rows } = await sql.execute<ResourceRead>(
-        resourceRead(owner) + ' ORDER BY r.RESOURCE_ID FETCH FIRST 100 ROWS ONLY',
-        { tenantId },
+        resourceRead(owner) +
+          ` AND ${canReadBranch} ORDER BY r.RESOURCE_ID FETCH FIRST 100 ROWS ONLY`,
+        binds,
       );
       return rows ?? [];
     },
     async totals() {
+      await requireRead();
       const { rows } = await sql.execute<{ RESOURCE_COUNT: string; TOTAL_CAPACITY: string }>(
         `SELECT COUNT(*) AS RESOURCE_COUNT, NVL(SUM(r.CAPACITY),0) AS TOTAL_CAPACITY
-           FROM ${owner}.RESOURCES r WHERE r.TENANT_ID = :tenantId`,
-        { tenantId },
+           FROM ${owner}.RESOURCES r WHERE r.TENANT_ID = :tenantId AND ${canReadBranch}`,
+        binds,
       );
       if (!rows?.[0]) throw new Error('Missing scoped aggregate.');
       return rows[0];
@@ -67,26 +84,15 @@ function resourceReader(sql: SqlConnection, owner: TenantOwner, tenantId: string
   });
 }
 
-function resourceTransaction(sql: SqlConnection, owner: TenantOwner, context: MemberContext) {
-  const scope = {
-    tenantId: context.tenantId,
-    membershipId: context.membershipId,
-    accountPublicId: context.accountPublicId,
-  };
-  // Recheck admission for every write. Normal Oracle statement visibility
-  // allows already-admitted work to finish when state changes concurrently.
-  const eligibility = `EXISTS (
-    SELECT 1 FROM ${owner}.TENANTS t
-    JOIN ${owner}.TENANT_USERS m ON m.TENANT_ID = t.TENANT_ID
-    JOIN ${owner}.USERS u ON u.USER_ID = m.USER_ID
-    WHERE t.TENANT_ID = :tenantId AND t.DELETED_AT_UTC IS NULL
-      AND t.STATUS IN ('TRIAL','ACTIVE')
-      AND m.MEMBERSHIP_ID = :membershipId AND m.MEMBERSHIP_STATUS = 'ACTIVE'
-      AND u.PUBLIC_ID = :accountPublicId AND u.ACCOUNT_STATUS = 'ACTIVE'
-      AND u.EMAIL_VERIFIED_AT_UTC IS NOT NULL
-  )`;
+function resourceTransaction(
+  sql: SqlConnection,
+  owner: TenantOwner,
+  access: MembershipPermissions,
+) {
+  const scope = { ...access.binds, requiredPermission: resourceWriteAccess.codes[0] };
+  const eligibility = access.branchPredicate('resource', true);
   return Object.freeze({
-    ...resourceReader(sql, owner, scope.tenantId),
+    ...resourceReader(sql, owner, access),
     async insert(input: ResourceInput) {
       validPublicId(input.locationPublicId);
       const publicId = randomUUID();
@@ -102,7 +108,7 @@ function resourceTransaction(sql: SqlConnection, owner: TenantOwner, context: Me
             AND bs.STATUS = 'ACTIVE'
           JOIN ${owner}.SPORTS s ON s.SPORT_ID = bs.SPORT_ID AND s.SPORT_CODE = :sportCode
           WHERE l.TENANT_ID = :tenantId AND l.PUBLIC_ID = :locationPublicId
-            AND ${eligibility}`,
+            AND ${access.branchPredicate('location', true)}`,
         {
           ...scope,
           publicId,
@@ -151,7 +157,8 @@ function resourceTransaction(sql: SqlConnection, owner: TenantOwner, context: Me
           WHERE r.TENANT_ID = :tenantId AND r.PUBLIC_ID IN (${binds})
           AND ${eligibility}
           AND (SELECT COUNT(*) FROM ${owner}.RESOURCES candidate
-            WHERE candidate.TENANT_ID = :tenantId AND candidate.PUBLIC_ID IN (${binds})) = :expected`,
+            WHERE candidate.TENANT_ID = :tenantId AND candidate.PUBLIC_ID IN (${binds})
+            AND ${access.branchPredicate('candidate', true)}) = :expected`,
         { ...ids, ...scope, expected: publicIds.length },
       );
       return result.rowsAffected === publicIds.length;
@@ -172,8 +179,11 @@ export class TenantRepositories {
   }
 
   resources(context: MemberContext) {
-    const { tenantId } = requireTenantContext(context, 'tenant-member', this.owner);
-    return resourceReader(this.reader, this.owner, tenantId);
+    return resourceReader(this.reader, this.owner, this.permissions(context));
+  }
+
+  permissions(context: MemberContext): MembershipPermissions {
+    return new MembershipPermissions(this.reader, this.owner, context);
   }
 
   transaction<T>(
@@ -182,7 +192,11 @@ export class TenantRepositories {
   ): Promise<T> {
     requireTenantContext(context, 'tenant-member', this.owner);
     if (context.intent !== 'mutation') throw new ApplicationError('FORBIDDEN');
-    return this.database.transaction((sql) => work(resourceTransaction(sql, this.owner, context)));
+    return this.database.transaction(async (sql) => {
+      const access = new MembershipPermissions(sql, this.owner, context);
+      await access.require(resourceWriteAccess, 'branch');
+      return work(resourceTransaction(sql, this.owner, access));
+    });
   }
 
   async website(context: WebsiteContext) {

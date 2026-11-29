@@ -49,6 +49,20 @@ The explicit Step 13 prompt authorizes the tenant boundary implementation and is
 
 28 November 2026. The owner approved Step 13 as verified and passed for the application-level and development Oracle scope. Deployed Nginx and Cloudflare behavior, trusted ingress and direct-origin restrictions, TLS and cache isolation are mandatory pre-production gates. The Step 11 and Step 12 authentication, email delivery and deployment security prerequisites still govern public route activation. Both public route flags remain disabled. Step 14 requires a separate scope approval. [Final Step 13 evidence](../security/step13-verification.md) · [Ingress acceptance](../security/host-and-proxy-trust.md#deployment-acceptance) · [Authentication release prerequisites](../auth/step12-development-integration.md#release-prerequisites)
 
+## D-37 — Step 14 authorization scope and open policy
+
+The Step 14 prompt authorizes action permissions, branch scope, subscription guard infrastructure and authorization verification. D-30 owner grants and the existing per-tenant role and location assignment model are authoritative. Manager and Receptionist defaults retain their previously approved inactive and unmapped state. Q-10 commercial admission and Q-21 feature, unit and quota policy remain open. Synthetic cases exercise the enforcement model and do not establish commercial policy. The pre-production gates under D-36 still apply. [Authorization matrix](../security/authorization-matrix.md) · [Subscription guards](../security/subscription-guards.md)
+
+## D-38 — Step 14 conditional approval and isolated verification
+
+The owner conditionally approved the Step 14 implementation and authorized the complete live verification suite only against `SPORTIFY_STEP14_TEST_OWNER` on development ATP `fce953xa`. Application data, the application owner and previous disposable owners remain outside the write scope. D-37 keeps Manager and Receptionist defaults, grace policy, positive commercial admission and quota values open. D-36 keeps public authentication disabled through the existing release gates.
+
+29 November 2026. The first disposable run passed its live authorization assertions and exited 1 during fixture cleanup. The owner approved recovery and a full resume exclusively on the same disposable owner. Recovery and resume both exited 0. Independent checks confirmed 28 applied migrations, zero pending, zero fixtures and zero temporary grants. The owner then authorized read-only application verification. The verified `SPORTIFY_SCHEMA_OWNER` on `fce953xa` matched all 28 applied checksums, the exact catalog, reference seeds and runtime grant baselines. Both public auth flags were disabled. Engineering verification passed. [Engineering review](../security/authorization-tests.md)
+
+## D-39 — Step 14 final owner approval
+
+29 November 2026. The owner approved Step 14 as verified and complete for the application and development Oracle scope. The isolated authorization suite and cleanup passed, and the application-owner ledger, catalog, reference seeds and runtime grant postchecks matched the verified baseline. All Step 14 acceptance checks are complete. D-37 retains the open role-default and commercial policies. Public account and registration routes stay disabled under D-36, and its production release gates remain mandatory. Step 15 awaits a separate scope from the owner. [Final verification](../security/authorization-tests.md)
+
 ## Earlier decisions and reviews
 
 Status: **D-18 and D-21 scoped decisions approved; remaining unscoped questions retain their review/verification gates.** Source codes resolve in the [source register](../README.md#source-register). Requirement IDs resolve in [traceability](requirements-traceability.md); step numbers resolve in the [roadmap](development-roadmap.md).

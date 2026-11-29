@@ -21,6 +21,7 @@ import { requestId, type ApiRequest } from '../../common/middleware/request-cont
 import type { RegistrationConfig } from './auth-config.js';
 import { ConfirmDto, RegisterDto, ResendDto } from './auth.dto.js';
 import { acknowledge } from './abuse-controls.js';
+import { RouteAccess } from '../authorization/route-access.js';
 import {
   RegistrationService,
   type RegistrationOwner,
@@ -55,6 +56,7 @@ class AuthController {
   constructor(@Inject(RegistrationService) private readonly registration: RegistrationService) {}
 
   @Post('register')
+  @RouteAccess({ kind: 'public-auth' })
   @HttpCode(202)
   @SetMetadata(sourceScope, 'ISSUE')
   async register(
@@ -65,6 +67,7 @@ class AuthController {
   }
 
   @Post('verification/resend')
+  @RouteAccess({ kind: 'public-auth' })
   @HttpCode(202)
   @SetMetadata(sourceScope, 'ISSUE')
   async resend(@Body() body: ResendDto): Promise<RegistrationAccepted> {
@@ -72,6 +75,7 @@ class AuthController {
   }
 
   @Post('verify-email')
+  @RouteAccess({ kind: 'public-auth' })
   @HttpCode(200)
   @SetMetadata(sourceScope, 'CONFIRM')
   async confirm(

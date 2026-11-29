@@ -9,9 +9,14 @@ import type { AccountService } from '../auth/account.service.js';
 import type { BrowserAuth } from '../auth/browser-security.js';
 import { publicIdPattern, rejectOtherTenantSelectors, requestSurface } from './host-boundary.js';
 
-export type TenantOwner = 'SPORTIFY_SCHEMA_OWNER' | 'SPORTIFY_STEP13_TEST_OWNER';
+export type TenantOwner =
+  'SPORTIFY_SCHEMA_OWNER' | 'SPORTIFY_STEP13_TEST_OWNER' | 'SPORTIFY_STEP14_TEST_OWNER';
 export function tenantOwner(owner: TenantOwner): TenantOwner {
-  if (owner !== 'SPORTIFY_SCHEMA_OWNER' && owner !== 'SPORTIFY_STEP13_TEST_OWNER')
+  if (
+    !['SPORTIFY_SCHEMA_OWNER', 'SPORTIFY_STEP13_TEST_OWNER', 'SPORTIFY_STEP14_TEST_OWNER'].includes(
+      owner,
+    )
+  )
     throw new Error('Unknown tenant repository owner.');
   return owner;
 }

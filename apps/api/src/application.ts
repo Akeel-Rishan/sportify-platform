@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { DiscoveryService, NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import { createDatabase, type DatabaseFactory } from '@sportify/database';
 import { AppModule } from './app.module.js';
@@ -11,6 +11,7 @@ import type { LogSink } from './common/logging/request-logger.js';
 import { verifyPasswordCorpus } from './modules/auth/password.js';
 import type { RegistrationOwner } from './modules/auth/registration.service.js';
 import type { AccountOwner } from './modules/auth/account.service.js';
+import { assertRoutePolicies } from './modules/authorization/route-policy.js';
 export async function createApiApplication(
   config: ApiConfig,
   sink?: LogSink,
@@ -56,6 +57,11 @@ export async function createApiApplication(
         abortOnError: false,
       },
     );
+    const controllers = app
+      .get(DiscoveryService)
+      .getControllers()
+      .flatMap(({ metatype }) => (metatype ? [metatype] : []));
+    assertRoutePolicies(controllers);
     configureApp(app, sink, {
       environment: config.NODE_ENV,
       port: config.PORT,

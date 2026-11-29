@@ -1,4 +1,5 @@
 import { Module, type DynamicModule, type OnApplicationShutdown } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
 import type { Database } from '@sportify/database';
 import { HealthModule } from './modules/health/health.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
@@ -24,6 +25,7 @@ export class AppModule {
     return {
       module: AppModule,
       imports: [
+        DiscoveryModule,
         HealthModule.register(database),
         ...(config ? [AuthModule.register(database, owner, config)] : []),
         TenantModule.register(database, 'SPORTIFY_SCHEMA_OWNER', accountModule),
