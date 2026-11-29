@@ -2,6 +2,8 @@
 
 **Final owner disposition:** Step 10 is approved as the Oracle database foundation. The engineering recommendation below remains the record presented for review. [D-29](../planning/decision-register.md#d-29--step-10-final-owner-approval)
 
+D-40 supersedes the historical multilingual UI and pilot wording in this report. The current release checks use English interface content, Unicode user data and the existing accessibility gates. [Product and architecture amendment](../planning/product-and-architecture-amendment.md)
+
 **Recommendation: CONDITIONAL PASS.** The installed 49-table Oracle foundation passed its live verification. Retain it. Two MVP storage mappings still need a decision before their owning implementations: durable onboarding resume and safe asynchronous email delivery evidence. They do not justify adding tables during this review. Step 10 awaits explicit user approval.
 
 ## MVP scope and schema reconciliation

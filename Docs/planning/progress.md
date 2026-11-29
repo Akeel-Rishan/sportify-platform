@@ -1,8 +1,12 @@
 # SPORTIFY progress
 
+## Step 15 web foundation
+
+29 November 2026. **Approved and complete for the English-only web foundation under D-40.** The corrected Next.js foundation and development gallery use semantic tokens, native controls and local Manrope. Language selection, preference handling, translation catalogs and two script font bundles were removed. All 300 tests, workspace type checks and builds passed. Chromium confirmed Unicode input, keyboard flow, modal focus and responsive reflow. Five axe scans found zero violations. The production build returned 404 for the gallery. Step 14 security and activation gates remain in force. [Current and historical verification](../design/step15-verification.md)
+
 ## Step 14 authorization
 
-29 November 2026. **Verified, completed and owner-approved for the application and development Oracle scope.** Under D-38, corrected cleanup removed 74 verified synthetic rows and the complete resume run exited 0 with zero fixtures and zero temporary grants. The independent read-only check of `SPORTIFY_SCHEMA_OWNER` on `fce953xa` passed all 28 applied checksums with zero pending, the exact 50-table catalog, eight sports, 20 permissions and the exact API and worker grants. Both public auth flags were disabled. All 291 local tests passed. D-39 records final owner approval. Role defaults and commercial decisions remain open under D-37, and Step 15 awaits the owner's scope. [Owner approval](decision-register.md#d-39--step-14-final-owner-approval) · [Engineering review](../security/authorization-tests.md)
+29 November 2026. **Verified, completed and owner-approved for the application and development Oracle scope.** Under D-38, corrected cleanup removed 74 verified synthetic rows and the complete resume run exited 0 with zero fixtures and zero temporary grants. The independent read-only check of `SPORTIFY_SCHEMA_OWNER` on `fce953xa` passed all 28 applied checksums with zero pending, the exact 50-table catalog, eight sports, 20 permissions and the exact API and worker grants. Both public auth flags were disabled. All 291 local tests passed. D-39 records final owner approval. Role defaults and commercial decisions remain open under D-37. [Owner approval](decision-register.md#d-39--step-14-final-owner-approval) · [Engineering review](../security/authorization-tests.md)
 
 ## Step 13 tenant resolution and scoped repositories
 
@@ -518,17 +522,17 @@ OpenAPI parsed with the existing YAML parser: 78 paths, 101 operations and 100 s
 
 ## Completed Step 01 outputs
 
-| File                                                         | Work completed                                                                              |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| [Docs/README.md](../README.md)                               | Index, source register, precedence, decision/implementation labels                          |
-| [mvp-scope.md](mvp-scope.md)                                 | Included/excluded capabilities, actors, workflows, rules and pilot/commercial boundaries    |
-| [requirements-traceability.md](requirements-traceability.md) | REQ-001–064 with source sections, owner, intended verification and Not started status       |
-| [decision-register.md](decision-register.md)                 | D-01–12 established directions and Q-01–23 open, explicitly unapproved recommendations      |
-| [development-roadmap.md](development-roadmap.md)             | Steps 01–13 in requested dependency order with outputs and verification gates               |
-| [definition-of-done.md](../quality/definition-of-done.md)    | Real Oracle evidence, frontend/backend/security/localization/accessibility/deployment gates |
-| [product-quality-bar.md](../design/product-quality-bar.md)   | Concrete calendar/form/financial, responsive, accessibility and three-script standards      |
-| [progress.md](progress.md)                                   | This audit, evidence, unresolved items and review checklist                                 |
-| [CLAUDE.md](../../CLAUDE.md)                                 | Concise project working instructions and stop-after-requested-step rule                     |
+| File                                                         | Work completed                                                                                 |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| [Docs/README.md](../README.md)                               | Index, source register, precedence, decision/implementation labels                             |
+| [mvp-scope.md](mvp-scope.md)                                 | Included/excluded capabilities, actors, workflows, rules and pilot/commercial boundaries       |
+| [requirements-traceability.md](requirements-traceability.md) | REQ-001–064 with source sections, owner, intended verification and Not started status          |
+| [decision-register.md](decision-register.md)                 | D-01–12 established directions and Q-01–23 open, explicitly unapproved recommendations         |
+| [development-roadmap.md](development-roadmap.md)             | Steps 01–13 in requested dependency order with outputs and verification gates                  |
+| [definition-of-done.md](../quality/definition-of-done.md)    | Real Oracle evidence, frontend/backend/security/content/accessibility/deployment gates         |
+| [product-quality-bar.md](../design/product-quality-bar.md)   | Concrete calendar/form/financial, responsive, accessibility and English presentation standards |
+| [progress.md](progress.md)                                   | This audit, evidence, unresolved items and review checklist                                    |
+| [CLAUDE.md](../../CLAUDE.md)                                 | Concise project working instructions and stop-after-requested-step rule                        |
 
 All nine files are new. No prior baseline documents were replaced. No application code, manifests, infrastructure, database instances or remote services were changed. No package versions were chosen, dependencies installed or test framework introduced during Step 01.
 
@@ -562,6 +566,6 @@ Specific later prerequisites:
 - [ ] Confirm the documented included/excluded MVP scope and source precedence.
 - [ ] Review the proposed resolutions; explicitly approve or revise relevant Q-IDs rather than treating them as accepted by default.
 - [ ] Confirm the dependency order and evidence gates for Steps 02–13.
-- [ ] Review responsive, accessibility and English/Sinhala/Tamil acceptance standards.
+- [ ] Review responsive, accessibility and English-only acceptance standards, including mixed-script user data.
 - [ ] Confirm the pilot/commercial recovery boundary and that mock previews do not count as live workflows.
 - [ ] Provide the Step 02 prompt when ready; Step 01 work stops here.

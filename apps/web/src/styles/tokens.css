@@ -1,0 +1,90 @@
+@font-face {
+  font-family: 'Sportify Manrope';
+  src: url('/fonts/manrope-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+  --page: #f6f8fc;
+  --surface: #ffffff;
+  --surface-raised: #f0f4fa;
+  --structure: #101f3d;
+  --on-structure: #ffffff;
+  --text: #142340;
+  --text-secondary: #354660;
+  --text-muted: #506079;
+  --border: #d9e1ed;
+  --control-border: #75849d;
+  --action: #194bd6;
+  --action-hover: #133cb1;
+  --action-active: #102d87;
+  --on-action: #ffffff;
+  --secondary: #ffffff;
+  --secondary-hover: #eaf0ff;
+  --secondary-active: #dce7ff;
+  --secondary-text: #183573;
+  --destructive: #a32640;
+  --destructive-hover: #861b33;
+  --destructive-active: #691328;
+  --on-destructive: #ffffff;
+  --success-text: #146047;
+  --success-surface: #e4f3eb;
+  --warning-text: #74440d;
+  --warning-surface: #fff1d9;
+  --danger-text: #8c2339;
+  --danger-surface: #fcecf0;
+  --info-text: #20457d;
+  --info-surface: #eaf1ff;
+  --focus-ring: #1b4bd2;
+  --disabled-text: #526078;
+  --disabled-surface: #e8edf5;
+  --scrim: rgb(16 31 61 / 65%);
+  --court-fill: #1c3275;
+  --court-line: #91aff0;
+  --court-accent: #6a92ff;
+
+  --font-ui: 'Sportify Manrope', system-ui, 'Nirmala UI', sans-serif;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lead: 1.125rem;
+  --text-title: clamp(1.5rem, 1.35rem + 0.65vw, 2rem);
+  --text-display: clamp(2.25rem, 1.45rem + 3.4vw, 4.8rem);
+  --weight-normal: 400;
+  --weight-label: 650;
+  --weight-strong: 750;
+  --line-body: 1.65;
+  --line-title: 1.24;
+  --line-display: 1.08;
+  --tracking-display: -0.045em;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --page-gutter: clamp(1rem, 4vw, 3rem);
+  --panel-padding: clamp(1rem, 2.4vw, 1.75rem);
+  --content-width: 72rem;
+  --reading-width: 62ch;
+  --dialog-width: 33rem;
+  --control-height: 2.75rem;
+  --control-height-compact: 2.5rem;
+  --radius-control: 0.625rem;
+  --radius-surface: 0.875rem;
+  --radius-pill: 100rem;
+  --shadow-surface: 0 1px 2px rgb(16 31 61 / 6%);
+  --shadow-dialog: 0 1.5rem 5rem rgb(16 31 61 / 28%);
+  --layer-skip: 10;
+  --duration-fast: 140ms;
+  --duration-spin: 900ms;
+  --ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+}

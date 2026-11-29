@@ -6,7 +6,7 @@ Status: **proposed acceptance baseline awaiting user review**. Sources: MVP §§
 
 A change is complete only when its relevant requirements in [traceability](../planning/requirements-traceability.md) are met and evidence identifies the code revision, environment, command or manual procedure, result and remaining limitations. Record skipped checks and why. Mock data, mocked APIs, unit tests and static screenshots may prove limited behavior; they do not prove a live workflow, Oracle transaction or production readiness.
 
-Keep each requested step small. Resolve blocking [decisions](../planning/decision-register.md) before dependent implementation. Include authorization, audit, accessibility, localization and tests in the affected feature. Do not defer them to a generic hardening phase. Do not add out-of-MVP features to satisfy a broad catalog.
+Keep each requested step small. Resolve blocking [decisions](../planning/decision-register.md) before dependent implementation. Include authorization, audit, accessibility, English content and tests in the affected feature. Do not defer them to a generic hardening phase. Do not add out-of-MVP features to satisfy a broad catalog.
 
 ## Backend and API changes
 
@@ -43,12 +43,13 @@ Keep each requested step small. Resolve blocking [decisions](../planning/decisio
 - No secrets, wallet files, session/hold tokens or real customer fixtures in commits, docs, screenshots, logs or test output. Use safe variable names/placeholders, redaction and synthetic data. A pattern scan supplements manual review; it is not proof of absence.
 - Collect only necessary customer data. Define retention/export/access policy and record operational privacy decisions; do not invent legal compliance claims.
 
-## Accessibility and localization
+## Accessibility and English presentation
 
 - Test keyboard-only completion of affected flows, logical focus order, visible focus, dialog focus management and accessible names/errors. Test calendars and time slots beyond automated lint checks.
 - Measure relevant contrast and ensure status is not color-only. Test primary touch targets and viewport layout against the quality bar.
-- Keep interface strings translatable; check English, Sinhala and Tamil core flows with actual glyph-rendering fonts and expanded text. Confirm local date/time, LKR/tenant currency and +94-compatible mobile presentation.
+- Check English interface text, Unicode user data and enlarged text with the actual fonts. Confirm venue-local date/time, explicit configured currency and +94-compatible mobile presentation.
 - Test announcements for async failures/success and hold-expiry warnings without a screen-reader announcement every second. Automated accessibility checks are useful but require manual keyboard and screen-reader checks for critical flows.
+- Verify core flows with screen readers, supported browser engines and physical touch devices before production release.
 
 ## Deployment and operations
 

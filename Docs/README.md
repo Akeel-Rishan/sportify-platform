@@ -2,6 +2,8 @@
 
 ## Current verification
 
+Step 15 establishes the [web design tokens](design/design-tokens.md), [typography](design/typography.md), [components](design/component-guidelines.md), [accessibility](design/accessibility.md) and [English presentation](design/presentation.md). See the [verification record](design/step15-verification.md) and [preview instructions](development/testing.md#step-15-web-foundation).
+
 Step 14 introduces the [authorization matrix](security/authorization-matrix.md), [roles and permissions](security/roles-and-permissions.md), [branch access](security/branch-access.md) and [subscription guards](security/subscription-guards.md). [Verification](security/authorization-tests.md)
 
 **Step 13 tenant resolution passed and is owner-approved for application-level and development Oracle scope.** Mandatory pre-production ingress and authentication activation gates remain open. See [request surfaces](security/tenant-resolution.md), [host and proxy trust](security/host-and-proxy-trust.md), [tenant-scoped repositories](security/tenant-scoped-repositories.md) and [final verification](security/step13-verification.md).
@@ -31,7 +33,7 @@ The workspace already uses `Docs/`. Keep that spelling in paths and links, inclu
 | [Decision register](planning/decision-register.md)                 | Established direction, conflicts and unapproved recommendations            |
 | [Development roadmap](planning/development-roadmap.md)             | Dependency-ordered steps and completion gates                              |
 | [Definition of done](quality/definition-of-done.md)                | Evidence required to call work complete                                    |
-| [Product quality bar](design/product-quality-bar.md)               | Concrete visual, responsive, accessibility and localization standards      |
+| [Product quality bar](design/product-quality-bar.md)               | Concrete visual, responsive, accessibility and content standards           |
 | [Progress and audit evidence](planning/progress.md)                | Repository inventory, checks, review checklist and next-step prerequisites |
 | [Project working instructions](../CLAUDE.md)                       | Rules for subsequent implementation steps                                  |
 | [Toolchain](architecture/toolchain.md)                             | Pinned versions, compatibility, module boundaries and ARM64 evidence       |
@@ -40,6 +42,8 @@ The workspace already uses `Docs/`. Keep that spelling in paths and links, inclu
 API guides: [conventions](api/conventions.md), [safe errors](api/errors.md), and [health/readiness](api/health-and-readiness.md).
 
 ## Source register
+
+D-40 makes all SPORTIFY interface and system-authored content English-only. The [product and architecture amendment](planning/product-and-architecture-amendment.md) governs language requirements in the preserved PDF editions and the active implementation.
 
 Step 03 guides: [environment configuration](development/environment-configuration.md), [testing and commands](development/testing.md), and [CI checks](quality/ci-checks.md).
 

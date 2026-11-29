@@ -1,68 +1,57 @@
+import { FoundationShell } from '../src/components/foundation/shell';
+import { LinkButton } from '../src/components/ui/button';
+import { Alert, Panel } from '../src/components/ui/feedback';
+import { isDevelopment } from '../src/config/env';
+
+const workspace = [
+  ['Web', 'Next.js renders this foundation.'],
+  ['API', 'The separate API owns business rules and access checks.'],
+  ['Worker', 'Background processing runs separately from the web application.'],
+];
+
 export default function FoundationPage() {
   return (
-    <>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-      <header className="masthead">
-        <span className="wordmark">
-          SPORTIFY<span aria-hidden="true">/</span>
-        </span>
-        <span className="context">Development workspace</span>
-      </header>
-      <main id="main" tabIndex={-1}>
-        <section className="intro" aria-labelledby="foundation-title">
-          <p className="eyebrow">Built for the game. Grounded in the details.</p>
-          <h1 id="foundation-title">
-            SPORTIFY <span className="separator">— </span>
-            <span className="emphasis">Development Foundation</span>
-          </h1>
-          <p className="purpose">
-            A platform for independent sports businesses in Sri Lanka to manage facilities and
-            accept guest reservations.
+    <FoundationShell>
+      <section className="foundation-hero">
+        <div className="foundation-hero__copy">
+          <h1>Development Foundation</h1>
+          <p className="lead">
+            A sports booking and operations platform for independent indoor venues in Sri Lanka.
           </p>
-          <p className="stage">
-            The web workspace is initialized. Business features are not implemented yet.
-          </p>
-          <a className="text-link" href="#workspace">
-            Explore the workspace <span aria-hidden="true">↗</span>
-          </a>
-        </section>
-        <section id="workspace" className="workspace" aria-labelledby="workspace-title">
-          <div className="section-heading">
-            <p className="eyebrow">Foundation scope</p>
-            <h2 id="workspace-title">
-              One workspace.
-              <br />
-              Separate responsibilities.
-            </h2>
+          <div className="cluster">
+            {isDevelopment && <LinkButton href="/foundation">Open component gallery</LinkButton>}
+            <LinkButton href="#workspace" variant={isDevelopment ? 'secondary' : 'primary'}>
+              View workspace
+            </LinkButton>
           </div>
-          <dl className="process-list">
-            <div>
-              <dt>
-                Web <span className="tag">Initialized</span>
-              </dt>
-              <dd>Next.js serves this development foundation page.</dd>
-            </div>
-            <div>
-              <dt>API</dt>
-              <dd>NestJS belongs to a separate process. This page does not connect to it.</dd>
-            </div>
-            <div>
-              <dt>Worker</dt>
-              <dd>A separate Node.js process remains idle. No jobs are configured.</dd>
-            </div>
+        </div>
+        <div className="court-board" aria-hidden="true">
+          <div className="court">
+            <span className="court__circle" />
+            <span className="court__key court__key--start" />
+            <span className="court__key court__key--end" />
+          </div>
+        </div>
+      </section>
+      <section id="workspace" className="workspace" aria-labelledby="workspace-title">
+        <div>
+          <h2 id="workspace-title">Workspace overview</h2>
+          <p className="muted">The web, API and worker run as separate applications.</p>
+        </div>
+        <Panel>
+          <dl className="workspace-list">
+            {workspace.map(([title, body]) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{body}</dd>
+              </div>
+            ))}
           </dl>
-        </section>
-        <aside className="boundary" aria-label="Current implementation boundary">
-          <strong>Foundation only</strong>
-          <p>Oracle, authentication, tenant routing and booking workflows are not connected.</p>
-        </aside>
-      </main>
-      <footer>
-        <span>SPORTIFY</span>
-        <span>Indoor sports booking &amp; business management</span>
-      </footer>
-    </>
+        </Panel>
+      </section>
+      <Alert title="Development preview">
+        This page uses no business data. Public account access and registration are disabled.
+      </Alert>
+    </FoundationShell>
   );
 }

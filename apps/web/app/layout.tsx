@@ -4,7 +4,8 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'SPORTIFY — Development Foundation',
-  description: 'Development foundation for the SPORTIFY sports booking platform.',
+  description:
+    'A sports booking and operations platform for independent indoor venues in Sri Lanka.',
   robots: { index: false, follow: false },
 };
 

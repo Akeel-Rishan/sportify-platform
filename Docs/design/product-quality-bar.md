@@ -6,7 +6,7 @@ Status: **proposed acceptance baseline awaiting user review**. Source direction:
 
 SPORTIFY should feel professional and calm while handling busy sports operations. Use deep navy for identity and strong structural anchors, electric blue for primary actions and selection, restrained green for successful outcomes, and white/light-neutral surfaces for readable work areas. Do not use green to imply a payment was received when only the booking is confirmed.
 
-Use one coherent type hierarchy, spacing rhythm, border treatment and component vocabulary across marketing, business, tenant and admin experiences. Venue branding can vary within the single template without breaking accessibility or layout. Establish documented spacing/type tokens rather than arbitrary per-screen values. Prefer readable body text around 16 CSS px, comfortable line height and clear labels; exact choices must pass three-script review.
+Use one coherent type hierarchy, spacing rhythm, border treatment and component vocabulary across marketing, business, tenant and admin experiences. Venue branding can vary within the single template without breaking accessibility or layout. Establish documented spacing/type tokens rather than arbitrary per-screen values. Prefer readable body text around 16 CSS px, comfortable line height and clear labels. Verify rendering of English copy and mixed-script user data.
 
 Visual acceptance requires a clear page title, visible business/branch context, one obvious primary task and a sensible information hierarchy. Avoid decoration that competes with data, unnecessary charts, excessive gradients or inconsistent cards. Charts must answer a real operational question and have equivalent readable data.
 
@@ -35,7 +35,7 @@ These viewport checks operationalize UX §11. They are acceptance checks, not de
 | 1280 desktop | Persistent navigation where appropriate, readable calendar/table workspace, sensible content width and grouped filters; avoid stretching short forms across the entire screen |
 | Wider desktop / zoom | Maintain useful line lengths and hierarchy; do not inflate content to fill space. At 200% browser zoom, critical information/actions remain reachable without overlap or clipped text |
 
-Test at and between these widths, in portrait/landscape where relevant and with long names, real error text and Sinhala/Tamil labels. Dense grids may have controlled internal scrolling; provide an accessible list alternative. Responsive success is not merely hiding columns that contain required actions or financial information.
+Test at and between these widths, in portrait/landscape where relevant and with long Unicode names and realistic English labels and errors. Dense grids may have controlled internal scrolling; provide an accessible list alternative. Responsive success is not merely hiding columns that contain required actions or financial information.
 
 ## Accessibility acceptance
 
@@ -48,16 +48,15 @@ Test at and between these widths, in portrait/landscape where relevant and with 
 - Announce meaningful async status and expiry warnings accessibly. Do not announce a countdown every second. Respect reduced-motion preferences and avoid motion essential to understanding.
 - Verify manually with keyboard and a screen reader for core flows; automated checks do not establish complete accessibility conformance.
 
-## Localization and content
+## English content and business formatting
 
-- Core flows work in English, Sinhala and Tamil. Select fonts with verified glyph shaping/coverage; inspect mixed-script business names and LKR amounts. No font or package is selected in Step 01.
-- Use translation keys outside components. Avoid sentence fragments assembled in English order. Language changes preserve current task state where safe.
-- Proposed layout stress check: allow roughly 40% text expansion, plus actual Sinhala/Tamil copy. Wrap labels and buttons without clipping; never rely solely on a fixed-height English screenshot.
+- Use English for application-owned copy and preserve Unicode business and customer data. Use the shared typography and appropriate system fallbacks. [D-40](../planning/decision-register.md#d-40--english-only-product-and-interface)
+- Use clear English labels, errors and feedback. Review long content and 200% enlarged text for clipping and reflow.
 - Use configured venue timezone and currency. Display dates/times unambiguously, label totals and keep +94 input usable while server validation uses the agreed E.164 policy.
 - Write actionable empty/error states. No-results filters differ from an unconfigured facility list or a failed network request. A loading screen must not briefly show invented zeros.
 
 ## Review evidence
 
-For each implemented screen, capture representative desktop/tablet/phone evidence and record keyboard, contrast, localization and state checks. Use synthetic but realistic bookings and names, explicitly labeled when fixtures. Screens backed by mocks remain **preview only** until real API/Oracle workflows pass. UX research hypotheses and the proposed 90% task-completion target cannot be marked validated without actual participants and recorded results.
+For each implemented screen, capture representative desktop/tablet/phone evidence and record keyboard, contrast, content and state checks. Use synthetic but realistic bookings and names, explicitly labeled when fixtures. Screens backed by mocks remain **preview only** until real API/Oracle workflows pass. UX research hypotheses and the proposed 90% task-completion target cannot be marked validated without actual participants and recorded results. Screen-reader, cross-browser and physical-device checks remain pre-production gates.
 
 Use the [definition of done](../quality/definition-of-done.md) for completion evidence and [traceability](../planning/requirements-traceability.md) for requirement status. This quality bar does not authorize UI implementation in Step 01.

@@ -10,7 +10,7 @@ Previous verified baseline: **Step 07 executed and verified on Oracle; awaiting 
 
 The explicit Step 03 prompt assigns environment validation, lint/format/testing and CI to this step and excludes Oracle and business functionality. The original Oracle milestone is retained below as a deferred prerequisite, without an invented new step number. Later product step numbers remain historical planning references; the next scoped prompt must reconcile their Oracle dependency before implementation. The explicit Step 04 prompt now authorizes API transport conventions, logging and application health only; authentication and Oracle remain deferred. The explicit Step 05 prompt assigns database design only; earlier UI/auth/Oracle implementation milestones remain deferred. The scoped Step 06 prompt now authorizes account preparation/connectivity only, as recorded below; business implementation remains deferred.
 
-All steps follow the [definition of done](../quality/definition-of-done.md), [product quality bar](../design/product-quality-bar.md) and [decision register](decision-register.md). Audit, authorization, accessibility, localization and relevant tests accompany each feature; they are not a final-phase backlog.
+All steps follow the [definition of done](../quality/definition-of-done.md), [product quality bar](../design/product-quality-bar.md) and [decision register](decision-register.md). Audit, authorization, accessibility, English content and relevant tests accompany each feature. D-40 governs interface and system-authored content across current and later milestones. [Product and architecture amendment](product-and-architecture-amendment.md)
 
 ## Step 01 — Repository audit and implementation baseline
 
@@ -59,7 +59,7 @@ All steps follow the [definition of done](../quality/definition-of-done.md), [pr
 - **Objective:** Establish trustworthy identity, membership, branch scope and platform separation.
 - **Dependencies:** Steps 02–03; Q-08, Q-15, Q-17–18 and applicable Q-23 decisions.
 - **Outputs:** Registration/verification/reset/session flows, tenant selection, centralized permissions and branch guards, admin audience restrictions, foundational email delivery and audit events. Create only the authentication UI needed for these workflows; its final styling can use Step 05 foundations.
-- **Verification gate:** Actual Oracle auth/membership integration, two-tenant negative tests, session rotation/revocation, cookie/CSRF/origin tests, invitation identity safety, secret-safe logs and keyboard/localization-ready forms. Active tenant cannot be forged.
+- **Verification gate:** Actual Oracle auth/membership integration, two-tenant negative tests, session rotation/revocation, cookie/CSRF/origin tests, invitation identity safety, secret-safe logs and keyboard-operable English forms. Active tenant cannot be forged.
 - **Requirements:** REQ-002–008, REQ-044, REQ-046, REQ-051–052, REQ-064.
 - **Status:** Not started.
 
@@ -75,8 +75,8 @@ All steps follow the [definition of done](../quality/definition-of-done.md), [pr
 
 - **Objective:** Establish reusable visual and interaction foundations for four application experiences.
 - **Dependencies:** Step 04 identity/navigation boundaries and approved [quality bar](../design/product-quality-bar.md).
-- **Outputs:** Validated typography with Sinhala/Tamil coverage, color/spacing/type tokens, app shells, accessible forms/dialogs/tables/status indicators, translation structure and responsive navigation. Identify any prototype fixtures explicitly.
-- **Verification gate:** Phone/tablet/desktop keyboard and layout checks, measured text/control contrast, visible focus, accessible names, text expansion and three-script rendering. Components cannot imply live business data before integration.
+- **Outputs:** Validated typography for English and Unicode user data, color/spacing/type tokens, app shells, accessible forms/dialogs/tables/status indicators and responsive navigation. Identify prototype fixtures explicitly.
+- **Verification gate:** Phone/tablet/desktop keyboard and layout checks, measured text/control contrast, visible focus, accessible names, enlarged text and mixed-script user value rendering. Components cannot imply live business data before integration.
 - **Requirements:** REQ-053–056.
 - **Status:** Not started.
 
@@ -91,7 +91,7 @@ All steps follow the [definition of done](../quality/definition-of-done.md), [pr
 - **Objective:** Enable owners to save/resume business, sports, branch, facility, schedule, pricing and branding setup.
 - **Dependencies:** Steps 03–05; Q-05–06, Q-16, Q-18, Q-21–23 decisions needed for these contracts.
 - **Outputs:** Scoped configuration APIs/forms, saved onboarding progress, catalog/branch/resource management, schedules/holidays, hourly pricing, media validation/storage, required setup checklist and entitlement interfaces. Publication goes live in Step 09.
-- **Verification gate:** Owner end-to-end setup on Oracle, restart/resume, permission/branch denial, relationship/validation checks, schedule/rate boundaries, media access tests and responsive/localized form states. Audit configuration mutations. No active custom-domain/theme-builder UI.
+- **Verification gate:** Owner end-to-end setup on Oracle, restart/resume, permission/branch denial, relationship/validation checks, schedule/rate boundaries, media access tests and responsive English form states. Audit configuration mutations. No active custom-domain/theme-builder UI.
 - **Requirements:** REQ-009–017, REQ-035, REQ-038, REQ-041, REQ-044.
 - **Status:** Not started.
 
@@ -124,7 +124,7 @@ All steps follow the [definition of done](../quality/definition-of-done.md), [pr
 - **Objective:** Publish independent branded sites and complete real guest reservations.
 - **Dependencies:** Steps 06–08; Q-08–09 and Q-21 public payload/publication decisions.
 - **Outputs:** One responsive template, tenant-host resolution/cache rules, preview/publish checks, facility availability, review/hold countdown, guest details and confirmation. Display configured payment preferences without a gateway.
-- **Verification gate:** Two published tenants stay isolated; unknown/unpublished hosts rejected; server-backed checkout, expiry/conflict/retry/refresh and no-reference-only PII access verified. Correct media/pricing/hours/policy/contact information, all three languages and phone accessibility tested.
+- **Verification gate:** Two published tenants stay isolated; unknown/unpublished hosts rejected; server-backed checkout, expiry/conflict/retry/refresh and no-reference-only PII access verified. Correct English media/pricing/hours/policy/contact information and phone accessibility tested.
 - **Requirements:** REQ-019–023, REQ-035–037, REQ-053–055.
 - **Status:** Not started.
 
@@ -133,7 +133,7 @@ All steps follow the [definition of done](../quality/definition-of-done.md), [pr
 - **Objective:** Complete daily operations with reconciled finances and staff access.
 - **Dependencies:** Steps 04, 08–09; Q-02, Q-17–22 decisions. Deliver small slices: receipts/refunds → staff/customer administration → reports.
 - **Outputs:** Manual receipts/refunds and history, staff invite/branch/revocation flows, customer directory/permitted history and reports with explicit booking-value/collection definitions.
-- **Verification gate:** Real Oracle financial race/cap/idempotency tests, independent booking/payment states, invitation/last-owner safeguards, customer privacy and known-data report totals. Keyboard/localized financial forms, audit events and failure recovery verified per slice.
+- **Verification gate:** Real Oracle financial race/cap/idempotency tests, independent booking/payment states, invitation/last-owner safeguards, customer privacy and known-data report totals. Keyboard-operable English financial forms, audit events and failure recovery verified per slice.
 - **Requirements:** REQ-029–034, REQ-039, REQ-044, REQ-053–055.
 - **Status:** Not started.
 
@@ -163,7 +163,7 @@ The current Step 12 prompt scopes this increment to login, logout, password rese
 
 - **Objective:** Demonstrate a working multi-tenant MVP and obtain evidence-based pilot approval.
 - **Dependencies:** Steps 02–12 verified; all release-critical Q-IDs resolved or explicitly documented as nonblocking with approved scope.
-- **Outputs:** Requirement-to-test evidence, at least two complete tenant journeys, owner/staff/customer/admin UAT, three-language/responsive/accessibility results, realistic load report, recovery evidence and pilot operating plan targeting 10–15 businesses subject to capacity.
+- **Outputs:** Requirement-to-test evidence, at least two complete tenant journeys, owner/staff/customer/admin UAT, English-interface responsive and accessibility results, realistic load report, recovery evidence and pilot operating plan targeting 10–15 businesses subject to capacity.
 - **Verification gate:** No critical isolation, booking, financial or accessibility defect; documented manual/automated results and limitations; agreed rollback/support ownership. Proposed UX success targets must be measured with real participants, not claimed from screenshots. Commercial approval is a separate recovery/business gate.
 - **Requirements:** REQ-001–064 as applicable, especially REQ-060–062.
 - **Status:** Not started.

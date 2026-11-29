@@ -29,6 +29,7 @@ export default defineConfig({
     environment: 'node',
     include: [
       'apps/{api,worker}/src/**/*.test.ts',
+      'apps/web/src/**/*.test.{ts,tsx}',
       'packages/{validation,database,migrations,verification-email}/src/**/*.test.ts',
       'apps/api/test/**/*.e2e-spec.ts',
       'database/tests/unit/**/*.test.mjs',

@@ -63,6 +63,12 @@ The owner conditionally approved the Step 14 implementation and authorized the c
 
 29 November 2026. The owner approved Step 14 as verified and complete for the application and development Oracle scope. The isolated authorization suite and cleanup passed, and the application-owner ledger, catalog, reference seeds and runtime grant postchecks matched the verified baseline. All Step 14 acceptance checks are complete. D-37 retains the open role-default and commercial policies. Public account and registration routes stay disabled under D-36, and its production release gates remain mandatory. Step 15 awaits a separate scope from the owner. [Final verification](../security/authorization-tests.md)
 
+## D-40 — English-only product and interface
+
+29 November 2026. The owner approved English as the sole language for all SPORTIFY interfaces and application-authored content, including tenant websites, dashboards, authentication, onboarding, booking, administration, notifications, email and system messages. This supersedes D-09's three-language requirement and any conflicts in the PRD, MVP, UX, architecture, roadmap or past instructions. Language switches, preference storage, alternate-language routing and multilingual frameworks require explicit new owner approval. Preserve Unicode user data, explicit business currency and time zone, numeric precision, accessibility and the existing security and release boundaries.
+
+The owner conditionally approved Step 15 subject to the corrected implementation and verification. The revised web foundation passed the required checks and is approved and complete. Screen-reader, cross-browser and physical touch-device verification remain pre-production gates. [Product and architecture amendment](product-and-architecture-amendment.md) · [Step 15 verification](../design/step15-verification.md)
+
 ## Earlier decisions and reviews
 
 Status: **D-18 and D-21 scoped decisions approved; remaining unscoped questions retain their review/verification gates.** Source codes resolve in the [source register](../README.md#source-register). Requirement IDs resolve in [traceability](requirements-traceability.md); step numbers resolve in the [roadmap](development-roadmap.md).
@@ -81,7 +87,7 @@ Established D-IDs record the user's confirmed direction and later scoped approva
 | D-06 | Guest booking auto-confirms after valid hold conversion; payment is separate | User baseline; MVP §§3.7, 3.10, 6.5. No approval queue or payment gateway |
 | D-07 | Three tenant roles and separately controlled platform administration | User baseline; MVP §§3.12–3.13. Permission/branch checks remain mandatory |
 | D-08 | Server sessions with hashed tokens, secure cookies and Argon2id | User technical direction; ARCH §8.4. Cookie topology remains Q-08 |
-| D-09 | One responsive branded template, verified tenant subdomains, three core UI languages | User baseline; MVP §§2.1, 3.6. No marketplace/custom domains |
+| D-09 | One responsive branded template and verified tenant subdomains. The original three-language requirement is superseded by D-40. | User baseline; MVP §§2.1, 3.6. No marketplace/custom domains |
 | D-10 | Database jobs/outbox, OCI Object Storage, Docker ARM64, Nginx and Cloudflare | User technical direction; ARCH §§11–15. No initial Redis or Kafka |
 | D-11 | Preserve financial/booking history and require verified recovery before commercial operations | User baseline; MVP §§6.7, 9.7, 11; ARCH §17. Concrete commercial recovery route remains Q-13 |
 | D-12 | Step 01 changes documentation only and stops for user review | User Step 01. No scaffolding, dependency installation/version selection, infrastructure edits, commits or pushes |

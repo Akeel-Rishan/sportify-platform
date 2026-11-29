@@ -1,5 +1,17 @@
 # Testing and verification
 
+## Step 15 web foundation
+
+Run `pnpm exec vitest run apps/web/src` for the business formatting, native markup, Unicode text and contrast checks. From the repository root, start the dev server with `pnpm --filter @sportify/web dev` and open `http://127.0.0.1:3000/foundation`. The gallery uses local demonstration data.
+
+The [Chromium script](../../apps/web/test/foundation-browser.mjs) uses Node's WebSocket and Chrome DevTools Protocol. Supply a local Chromium or Chrome executable and axe-core 4.10.3's `axe.min.js` from the [pinned package archive](https://registry.npmjs.org/axe-core/-/axe-core-4.10.3.tgz). Keep the scanner outside source, for example under the ignored `tmp/` directory. The script accepts only loopback URLs. It writes screenshots and its fresh browser profile under `test-results/step15/english-only`.
+
+```powershell
+node apps/web/test/foundation-browser.mjs http://127.0.0.1:3000 'C:/Program Files/Google/Chrome/Application/chrome.exe' 'tmp/step15/package/axe.min.js'
+```
+
+Build with `pnpm --filter @sportify/web build` and start with `pnpm --filter @sportify/web start` once the dev server is stopped. Run the same browser script with `production` as the final argument to check the gallery 404, English HTML and absence of preference storage and retired assets. See the [Step 15 verification record](../design/step15-verification.md) for actual results and manual checks.
+
 ## Step 14 authorization
 
 The local suite covers route completeness, tenant role and service defenses, and UTC subscription boundaries. The [isolated Oracle instructions](../security/authorization-tests.md) pin the Step 14 disposable owner and the exact read grants needed by the test. Use the Windows formatting method below if root enumeration is blocked.

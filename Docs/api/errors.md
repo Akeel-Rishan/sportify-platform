@@ -36,7 +36,7 @@ Unexpected error example:
 }
 ```
 
-Codes are stable identifiers for future localized English, Sinhala and Tamil frontend messages. Public English text is a safe default, not a translation framework. Never localize by displaying raw backend exception text.
+Codes are stable identifiers for safe English frontend messages under D-40. Keep public copy independent of raw exception text. [English content policy](../design/presentation.md)
 
 ## Safe logging
 

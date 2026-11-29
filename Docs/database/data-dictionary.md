@@ -41,7 +41,7 @@ D-21 explicitly approves the three Step 08 policy groups. Ten additional booking
 - Column validation responsibility includes DB type/null/key/check guarantees and APP canonicalization, authorization and transactional cross-row rules. A value fitting VARCHAR2 is not a validated email/URL/name. No public example is a real credential or personal record. Examples: UUID 76e07868-3e3a-41f8-9dd6-382445f59d57, email owner@example.invalid, money "5000.00", local zone Asia/Colombo. Hash examples are format descriptions rather than usable tokens.
 - All proposed amendments require design acceptance. Source-supported status values not enabled in MVP remain dormant; this dictionary does not activate a workflow. Exact state transitions are owned by [booking](booking-invariants.md), [finance](financial-rules.md), and [operations](operational-data.md).
 
-Supported MVP language codes are `en`, `si`, and `ta`; DEFAULT_LANGUAGE and notification LANGUAGE_CODE are validated against this application allowlist. This does not implement localization or imply a DB CHECK where none is listed.
+D-40 sets `en` as the sole language for application-authored content. The earlier `en`, `si` and `ta` product allowlist is superseded. `DEFAULT_LANGUAGE` and notification `LANGUAGE_CODE` remain legacy schema fields. Their documented Oracle types and constraints still apply. [English-only product decision](../planning/decision-register.md#d-40--english-only-product-and-interface)
 
 ## Tables
 

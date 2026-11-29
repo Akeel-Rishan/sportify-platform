@@ -10,9 +10,9 @@ Normalize before storage to a lowercase ASCII DNS label of at most 63 characters
 
 Unpublishing retains the reservation. Rename, deletion, retirement/reassignment and hostname reuse workflows remain disabled/unimplemented until an explicit policy is approved. A label row neither verifies DNS nor authorizes a supplied Host/Forwarded header; later trusted-host parsing and tenant-safe caching must enforce that boundary. There is no DNS, certificate, routing API or rendering change in this step.
 
-## Content, locales and media
+## Content and media
 
-Configuration uses existing relational branding/contact/display fields, not arbitrary theme JSON, scripts, executable HTML or a page builder. Supported presentation locales remain English/Sinhala/Tamil, inherited through the existing tenant language setting; no new localization system or rewrite of applied tenant constraints is introduced. Backend boundary validation must restrict supported locales and validate safe URLs/content before saving.
+Configuration uses existing relational branding, contact and display fields. D-40 supersedes the original inherited presentation-locale requirement. Tenant websites use English application copy and retain Unicode tenant content. Backend validation still checks safe URLs and content before saving. [English-only product decision](../planning/decision-register.md#d-40--english-only-product-and-interface)
 
 WEBSITE_MEDIA records stable relative object keys, content type, byte size, sort and lifecycle metadata. Tenant/business/location/resource references preserve the composite ownership chain. SQL rejects absolute/signed URLs, query strings, backslashes and dot-traversal segments as canonical object keys. That check does not verify the object's existence, authorization, media format or malware status. No credentials or signed URL is stored as canonical identity.
 

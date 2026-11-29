@@ -1,5 +1,9 @@
 # Requirements traceability
 
+## Step 15 web foundation
+
+Under D-40, REQ-053 requires English-only application content, preserved Unicode user data and explicit business formatting. The web foundation verifies that scope. REQ-054 and REQ-055 have keyboard-operable components, a modal, responsive layouts, validation and sample loading, empty, error, retry and success states. REQ-056 has semantic light tokens and a labeled component gallery. Product workflows and their full acceptance checks remain with their owning steps. [Verification](../design/step15-verification.md)
+
 ## Step 14 authorization
 
 D-37 covers the authorization scope. REQ-002 and REQ-003 have method-policy, tenant and branch enforcement with live Oracle evidence for role unions, branch filtering before pagination and aggregation, mixed-branch atomicity and revocation committed before DML. REQ-004 retains independent administrator authentication requirements. REQ-042 has live read-only term, frozen snapshot and recovery evidence. Positive admission and quota-consuming workflows remain gated. D-38 records conditional approval, successful isolated recovery and rerun, and successful read-only application-owner verification of the ledger, catalog, seeds and runtime privileges. D-39 records final owner approval for the verified application and development Oracle scope. [Matrix](../security/authorization-matrix.md) · [Engineering review](../security/authorization-tests.md)
@@ -82,7 +86,7 @@ IDs `REQ-001` onward are permanent: do not reuse or renumber them. Business beha
 | REQ-050 | DB §§5, 7, 11; SCHEMA §9 | Tenant-aware FKs, decimal money, retained history and versioned migrations | Database | Oracle bootstrap, constraints/indexes, cross-tenant negative tests and migration checksums | Not started |
 | REQ-051 | API §§2.6, 3.3, 11.1 | Opaque public IDs and permission mappings align schema/API | Database / API | Migration/backfill constraints and every endpoint guard tested; Q-14, Q-18 | Not started |
 | REQ-052 | ARCH §9; API §§2, 7, 12 | Versioned REST, safe envelopes, runtime DTO validation and maintained OpenAPI | API / Contracts | OpenAPI 3.1 lint/validation, runtime contract examples and frontend types; Q-18 | Not started |
-| REQ-053 | MVP §2.1; UX §§4, 12 | English, Sinhala and Tamil core interfaces, LKR/Colombo defaults | UI / Localization | All core flows in three languages, script glyphs, number/time display and text expansion | Not started |
+| REQ-053 | D-40; MVP §2.1; UX §§4, 12 | English-only interfaces and system text, Unicode user data, explicit currency and timezone | UI / Presentation | Check English content, Unicode fields, enlarged text, number/date display and monetary precision | Foundation verified; product flows pending |
 | REQ-054 | PRD §24; UX §§10–12 | Phone/tablet/desktop usability, semantic labels, focus, contrast and touch targets | UI / Accessibility | 360/768/1280 CSS px checks, keyboard/calendar/dialog checks and measured contrast | Not started |
 | REQ-055 | UX §10; PRD §24.3 | Loading, empty, error, success, retry and permission-denied states | UI / API | Controlled failure/latency scenarios with data preservation and idempotent retry | Not started |
 | REQ-056 | PRD §24.1; UX §§4, 17 | Coherent sports SaaS design; usable calendars/forms/financial information | Design / UI | Review against product quality bar with realistic labeled fixtures; no invented live metrics | Not started |

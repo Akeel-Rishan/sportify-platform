@@ -104,6 +104,6 @@ The operator supplied the `PASS` line before the application-owner session began
 
 The development integration verifies schema and least privilege. Public rollout requires the separate staging evidence above.
 
-The roadmap assigns Step 13 to pilot verification and release review after the release prerequisites. It calls for two full tenant journeys, role-based UAT, three-language accessibility and responsive checks, realistic load verification, recovery evidence and agreed rollback and support ownership. [Approved roadmap](../planning/development-roadmap.md#step-13--pilot-verification-and-release-review)
+The original roadmap assigns pilot verification and release review after the release prerequisites. It calls for two full tenant journeys, role-based UAT, accessibility and responsive checks, realistic load verification, recovery evidence and agreed rollback and support ownership. D-40 sets English-only presentation. [Approved roadmap](../planning/development-roadmap.md#step-13--pilot-verification-and-release-review)
 
 [Oracle view DDL](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-VIEW.html) · [Oracle object privileges](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/GRANT.html) · [Oracle commit behavior](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/COMMIT.html)

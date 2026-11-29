@@ -1,5 +1,7 @@
 # MVP scope
 
+D-40 sets English as the only language for all application-authored content. Unicode customer and business data, accessible layouts and explicit business currency and time zone remain part of the MVP. This decision governs over the original PDF's language requirements. [Product and architecture amendment](product-and-architecture-amendment.md)
+
 Step 11 refines owner registration. Global signup collects the owner's name, email and mobile. The mailbox holder confirms the profile and tenant name and sets the final password. This transition creates the pending-onboarding tenant and initial owner role. Legal profile, address and primary sport are collected during onboarding. [D-30](decision-register.md#d-30--step-11-registration-and-email-verification)
 
 Status: **awaiting user review**. This is a documentation baseline, not an implementation claim. Source codes resolve through the [source register](../README.md#source-register); conflicts and recommendations are in the [decision register](decision-register.md).
@@ -33,7 +35,7 @@ The public platform website, business dashboard, tenant website and Super Admin 
 | Websites | One responsive template, configurable branding/content/media, SPORTIFY subdomain, preview and publication after essential setup |
 | Reports | Daily/weekly/monthly bookings, counts by sport, cancellation counts, branch/facility revenue; booked value and actual collections shown separately |
 | SaaS administration | Trials, plans, entitlements, manual subscription receipts/renewal/extension, tenant suspension/reactivation and platform statistics |
-| Cross-cutting quality | English/Sinhala/Tamil core UI, accessibility, responsive layouts, audit, secure uploads, transactional outbox/jobs, operational logging and automated checks |
+| Cross-cutting quality | English-only application content, Unicode user data, accessibility, responsive layouts, audit, secure uploads, transactional outbox/jobs, operational logging and automated checks |
 
 SQL-001 also seeds `OTHER`; eight named launch sports remain the confirmed baseline. Treatment of the extra seed is recorded in Q-22. Payment `OTHER` and inactive financial states likewise do not automatically become user-facing scope (Q-02, Q-22).
 
